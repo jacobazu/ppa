@@ -11,7 +11,7 @@ Methods: [one page (PDF)](notes/method.pdf)
 
 ## Assumptions
 
-Set before running. Prices are in euros of each year (nominal).
+Prices are in euros of each year (nominal).
 
 ### From data and literature
 
