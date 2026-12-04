@@ -2,7 +2,10 @@
 # each producing 100 gwh in an average weather year. prices are nominal
 # pay-as-produced: the buyer takes all output. baseload: the park delivers its average output every hour
 # the park stops when the day-ahead price is negative, and the buyer doesn't pay for those hours
+# selling ahead: a park without a ppa sells some mw as baseload for the coming years, at the expected price level
 
+import itertools
+import math
 from pathlib import Path
 
 import numpy as np
@@ -20,20 +23,30 @@ SEED = 1
 # price level from public sources only, no exchange prices. dk1: energistyrelsen's outlook, soeb25 (final,
 # 26 march 2026), table 7: kr/mwh in 2025 prices, 7.46 kr/eur
 SOEB25 = np.array([580, 650, 570, 480, 460, 460, 440, 440, 440, 500]) / 7.46 * (1 + INFLATION) ** (YEARS - 2025)
+SOURCES = ("price", "weather", "timing")    # what moves the income: price level, weather year, hourly pattern
+T = len(YEARS)
+LISTED = np.arange(T) < 3                   # 2027-2029, about as far as area forwards are listed
 
 windows = pd.read_csv("results/capture_windows.csv")
 volume = pd.read_csv("results/volume_years.csv", index_col="year")
 pl = pd.read_csv("results/price_level.csv", index_col="name")["value"]
 
-# the same random draws everywhere, so areas and cases can be compared
-rng = np.random.default_rng(SEED)
-T = len(YEARS)
-pick = rng.integers(3, size=(N, T))            # which 12-month period gives the hourly pattern
-weather = rng.integers(10 ** 6, size=(N, T))   # which weather year
-u = np.zeros((N, T))                            # log price level around the expected level, ar(1)
-for k in range(T):
-    u[:, k] = (pl["phi"] * u[:, k - 1] if k else 0) + pl["sigma"] * rng.standard_normal(N)
-shock = np.exp(u - pl["sigma"] ** 2 * np.cumsum(pl["phi"] ** (2 * np.arange(T))) / 2)  # mean 1 every year
+
+def draws(seed):
+    # the same random draws everywhere, so areas and cases can be compared
+    rng = np.random.default_rng(seed)
+    pick = rng.integers(3, size=(N, T))            # which 12-month period gives the hourly pattern
+    weather = rng.integers(10 ** 6, size=(N, T))   # which weather year
+    eps = np.zeros((N, T))
+    u = np.zeros((N, T))                            # log price level around the expected level, ar(1)
+    for k in range(T):
+        eps[:, k] = rng.standard_normal(N)
+        u[:, k] = (pl["phi"] * u[:, k - 1] if k else 0) + pl["sigma"] * eps[:, k]
+    shock = np.exp(u - pl["sigma"] ** 2 * np.cumsum(pl["phi"] ** (2 * np.arange(T))) / 2)  # mean 1 every year
+    return pick, weather, shock, eps
+
+
+pick, weather, shock, eps = draws(SEED)
 disc = (1 + RATE) ** -np.arange(1, T + 1)
 
 
@@ -46,19 +59,64 @@ def risk(x, **row):
     return {**row, "mean": x.mean(), "p5": p5, "var": x.mean() - p5, "es": x.mean() - x[x <= p5].mean()}
 
 
-def simulate(level, pat, area, t, stop=True, trend=False, latest=False):
-    # one 10-year price, output and income path per row
+def simulate(level, pat, area, t, stop=True, trend=False, latest=False, on=SOURCES, d=None, wq=None):
+    # one 10-year price, output and income path per row. on: the sources left to move, the others held at their
+    # average. d: other random draws. wq: where in the weather years each year falls (0-1), for linked draws
+    k0, wx, sh, _ = d or (pick, weather, shock, eps)
     w = volume[f"{area}_{t}"].dropna().to_numpy()
     rate = pat[f"{t}_rate_stop" if stop else f"{t}_rate"].to_numpy()
     kept = 1 - pat[f"{t}_lost"].to_numpy() if stop else np.ones(3)
-    k = np.zeros_like(pick) if latest else pick
-    r = np.broadcast_to(rate[k], (N, T)).copy()
+    hours = pat["hours"].to_numpy()
+    k = np.zeros_like(k0) if latest else k0
+    if "timing" in on:
+        r, kk, h = rate[k], kept[k], hours[k]
+    else:  # the average of the three 12-month patterns
+        r, kk, h = (np.full((N, T), x.mean()) for x in (rate, kept, hours))
+    r = np.broadcast_to(r, (N, T)).copy()
     if trend:  # more cannibalisation: the capture rate falls 1 percentage point every year, my assumption
         r = r - 0.01 * np.arange(1, T + 1)
-    h = pat["hours"].to_numpy()[k]
-    price = level * shock
-    mwh = VOLUME * h / 8760 * w[weather % len(w)] * kept[k]
+    price = level * sh if "price" in on else np.broadcast_to(level, (N, T))
+    if "weather" not in on:
+        wy = 1.0
+    elif wq is not None:
+        wy = np.sort(w)[np.minimum((wq * len(w)).astype(int), len(w) - 1)]
+    else:
+        wy = w[wx % len(w)]
+    mwh = VOLUME * h / 8760 * wy * kk
     return price, h, mwh, price * r * mwh, VOLUME / 8760 * kept.mean()
+
+
+def incomes(level, pat, area, t, pap, mw=None, **kw):
+    # the park's 10-year income, present value, million €, for each way of selling ahead. selling 1 mw baseload at
+    # the expected level pays level - price in every hour, so it costs nothing on average. mw: the amounts sold,
+    # worked out from these paths when not given (best amount: minimum variance, ederington 1979)
+    price, h, mwh, merchant, flat = simulate(level, pat, area, t, **kw)
+    m = pv(merchant)
+    ahead = (level - price) * h
+    f, f3 = pv(ahead), pv(ahead * LISTED)
+    if mw is None:
+        mw = {"expected output": flat, "best amount": -np.cov(m, f)[0, 1] / f.var(ddof=1),
+              "best amount 2027-2029": -np.cov(m, f3)[0, 1] / f3.var(ddof=1)}
+    out = {"none": m, "expected output": m + mw["expected output"] * f, "best amount": m + mw["best amount"] * f,
+           "best amount 2027-2029": m + mw["best amount 2027-2029"] * f3, "ppa": pv(pap * mwh)}
+    return {c: x / 1e6 for c, x in out.items()}, mw, flat
+
+
+def shapley(v):
+    # each source's part of the variance, from the variance with every combination of sources on. the parts add up
+    out = {}
+    for i in SOURCES:
+        rest = [s for s in SOURCES if s != i]
+        out[i] = sum(math.factorial(n) * math.factorial(len(rest) - n) / math.factorial(len(SOURCES))
+                     * (v[frozenset(s) | {i}] - v[frozenset(s)])
+                     for n in range(len(rest) + 1) for s in itertools.combinations(rest, n))
+    return out
+
+
+def linked(rho, seed):
+    # weather years that go with the yearly price surprise: rho < 0 means windy or sunny years come with low prices
+    z = rho * eps + np.sqrt(1 - rho ** 2) * np.random.default_rng(seed).standard_normal((N, T))
+    return z.argsort(axis=0).argsort(axis=0) / N
 
 
 # se3, finland and germany have no outlook like it: they follow dk1's at their average price relative to dk1 over
@@ -72,7 +130,15 @@ variants = {"keeps producing at negative prices": dict(stop=False),
             "capture rate 1 point lower each year": dict(trend=True),
             "only the last 12 months' pattern": dict(latest=True)}
 
-inputs, prices, risks, hedges, sens, sample = [], [], [], [], [], {}
+# check: windy years with low prices. rho from dk1's yearly prices (residuals of the ar(1)) and the weather years'
+# output in the same years
+y = np.log(pd.read_csv("inputs/dk1_yearly.csv", index_col="year")["price"])
+X = np.column_stack([np.ones(len(y) - 1), y.iloc[:-1].to_numpy()])
+resid = pd.Series(y.iloc[1:].to_numpy() - X @ np.linalg.lstsq(X, y.iloc[1:].to_numpy(), rcond=None)[0], y.index[1:])
+rho = {t: np.corrcoef(resid, volume.loc[resid.index, f"DK1_{t}"])[0, 1] for t in TECH}
+other = draws(SEED + 1)
+
+inputs, prices, risks, hedges, splits, sens, sample, checks = [], [], [], [], [], [], {}, []
 for case, level in cases.items():
     area = case.split()[0]
     pat = windows[windows["area"] == area].sort_values("window")
@@ -102,13 +168,25 @@ for case, level in cases.items():
         if case == "DK1":
             sample.update({f"{t}_{c}": v[:4000] / m for c, v in park.items()})
 
-        # sell some mw forward as baseload, at the expected level, to steady the 10-year income
-        fwd = pv((level - price) * h)
-        hedge_mw = -np.cov(park["merchant"], fwd)[0, 1] / fwd.var(ddof=1)
-        hedged = park["merchant"] + hedge_mw * fwd
-        hedges.append({"case": case, "tech": t, "average_output_mw": flat, "hedge_mw": hedge_mw,
-                       "std_unhedged": park["merchant"].std() / m, "std_hedged": hedged.std() / m,
-                       "reduction": 1 - hedged.std() / park["merchant"].std()})
+        # selling ahead, and what is left: each source switched off in all 8 combinations, shared out by shapley
+        full, mw, _ = incomes(level, pat, area, t, pap)
+        sd0 = full["none"].std()
+        var = {frozenset(s): {c: x.var() for c, x in incomes(level, pat, area, t, pap, mw, on=s)[0].items()}
+               for n in range(len(SOURCES) + 1) for s in itertools.combinations(SOURCES, n)}
+        for c, x in full.items():
+            hedges.append({**risk(x, case=case, tech=t, hedge=c), "mw": mw.get(c, np.nan), "output_mw": flat,
+                           "std": x.std(), "cut": 1 - x.std() / sd0})
+            part = shapley({s: v[c] for s, v in var.items()})
+            splits.append({"case": case, "tech": t, "hedge": c, **{s: part[s] / x.var() for s in SOURCES}})
+        # checks: another seed, and for dk1 windy years linked with low prices
+        alt, _, _ = incomes(level, pat, area, t, pap, d=other)
+        checks += [{"case": case, "tech": t, "check": "other seed", "hedge": c, "bad": risk(x)["var"],
+                    "cut": 1 - x.std() / alt["none"].std()} for c, x in alt.items()]
+        if case == "DK1":
+            lk, lk_mw, _ = incomes(level, pat, area, t, pap, wq=linked(rho[t], SEED + 2))
+            checks += [{"case": case, "tech": t, "check": "linked", "hedge": c, "bad": risk(x)["var"],
+                        "cut": 1 - x.std() / lk["none"].std(), "mw": lk_mw.get(c, np.nan), "rho": rho[t],
+                        "years": len(resid)} for c, x in lk.items()]
 
         sens.append({"case": case, "tech": t, "variant": "main case", "pap_price": pap})
         for name, kw in variants.items():
@@ -118,8 +196,17 @@ for case, level in cases.items():
 Path("results").mkdir(exist_ok=True)
 pd.DataFrame([{"case": c, "year": y, "price": x} for c, lv in cases.items() for y, x in zip(YEARS, lv)]).round(2).to_csv(
     "results/ppa_levels.csv", index=False)
-for name, rows in [("inputs", inputs), ("prices", prices), ("risk", risks), ("hedge", hedges), ("sensitivity", sens)]:
+for name, rows in [("inputs", inputs), ("prices", prices), ("risk", risks), ("hedge", hedges),
+                   ("hedge_split", splits), ("hedge_checks", checks), ("sensitivity", sens)]:
     pd.DataFrame(rows).round(4).to_csv(f"results/ppa_{name}.csv", index=False)
 pd.DataFrame(sample).round(3).to_csv("results/ppa_dk1_sample.csv", index=False)
 print(pd.DataFrame(prices).round(2).to_string(index=False))
 print(pd.DataFrame(sens).pivot_table(index=["case", "tech"], columns="variant", values="pap_price").round(1))
+hd = pd.DataFrame(hedges)
+print(hd.pivot_table(index=["case", "tech"], columns="hedge", values="var", sort=False).round(2).to_string())
+print(hd.pivot_table(index=["case", "tech"], columns="hedge", values="cut", sort=False).round(3).to_string())
+ck = pd.DataFrame(checks).merge(hd[["case", "tech", "hedge", "cut"]], on=["case", "tech", "hedge"], suffixes=("", "_main"))
+print("largest change in a cut with another seed, points:",
+      round(100 * (ck[ck["check"] == "other seed"]["cut"] - ck[ck["check"] == "other seed"]["cut_main"]).abs().max(), 2))
+print(ck[ck["check"] == "linked"][["tech", "hedge", "rho", "cut", "cut_main", "mw"]].round(3).to_string(index=False))
+print(pd.DataFrame(splits).query("case == 'DK1'").round(3).to_string(index=False))

@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{mathpazo}
 \usepackage[scaled=0.9]{helvet}
-\usepackage[margin=2.4cm]{geometry}
+\usepackage[margin=2.1cm]{geometry}
 \usepackage{microtype}
 \usepackage{booktabs,tabularx,array}
 \usepackage[authoryear,round]{natbib}
@@ -31,7 +31,7 @@ Hourly patterns & Prices and production of one of the last three 12-month period
 Volume & 35 weather years (1991--2025) from ERA5 \citep{hersbach2020}: hourly wind at 100\,m through a Vestas V126 power curve \citep{staffell2016}, and yearly solar radiation. \\
 Fair price & The production-weighted expected price \citep{qorbanian2024}: both sides get the same expected present value, at 5.6\% (3.5\% real, \citealp{fm2026}, plus 2\% inflation). Split into the price level, the park's profile and the price--volume covariance \citep{chatziandreou2026}. No risk premium. \\
 Risk & 20{,}000 paths. The 1 in 20 worst 10-year present value and the average below it \citep{artzner1999}, for the park and the buyer. \\
-Hedge & The baseload volume sold forward that minimises the variance of the 10-year income \citep{ederington1979}. \\
+Selling ahead & Baseload at the expected price: none, the expected output, the minimum-variance amount \citep{ederington1979}, the same for 2027--2029 only, and the PPA. What is left is split into price level, weather and timing by Shapley values \citep{shapley1953}. \\
 Sensitivities & Only the last 12 months' pattern; no stop at negative prices; capture rates one point lower each year. \\
 Rules & Assumptions are listed with sources in the README. Not included: balancing costs, tariffs, subsidies, counterparty risk, and a link between windy years and low prices. \\
 \bottomrule
@@ -48,6 +48,7 @@ Rules & Assumptions are listed with sources in the README. Not included: balanci
 \bibitem[Hirth(2013)]{hirth2013} Hirth, L. (2013). The market value of variable renewables. \textit{Energy Economics}.
 \bibitem[Lucia and Schwartz(2002)]{lucia2002} Lucia, J. J. and Schwartz, E. S. (2002). Electricity prices and power derivatives: evidence from the Nordic Power Exchange. \textit{Review of Derivatives Research}.
 \bibitem[Qorbanian et~al.(2024)]{qorbanian2024} Qorbanian, R., Löhndorf, N. and Wozabal, D. (2024). Valuation of power purchase agreements for corporate renewable energy procurement. \textit{arXiv:2403.08846}.
+\bibitem[Shapley(1953)]{shapley1953} Shapley, L. S. (1953). A value for n-person games. In \textit{Contributions to the Theory of Games II}, Princeton University Press.
 \bibitem[Staffell and Pfenninger(2016)]{staffell2016} Staffell, I. and Pfenninger, S. (2016). Using bias-corrected reanalysis to simulate current and future wind power output. \textit{Energy}.
 \end{thebibliography}
 \end{document}

@@ -1,0 +1,51 @@
+case,tech,hedge,price,weather,timing
+DK1,solar,none,0.994,0.002,0.0041
+DK1,solar,expected output,0.9392,0.0157,0.0451
+DK1,solar,best amount,0.1014,0.2462,0.6524
+DK1,solar,best amount 2027-2029,0.9879,0.004,0.0081
+DK1,solar,ppa,0.0,0.4689,0.5311
+DK1,onshore,none,0.9887,0.0055,0.0058
+DK1,onshore,expected output,0.7976,0.1038,0.0986
+DK1,onshore,best amount,0.1038,0.4555,0.4407
+DK1,onshore,best amount 2027-2029,0.979,0.0103,0.0107
+DK1,onshore,ppa,0.0,0.9466,0.0534
+SE3,solar,none,0.9832,0.0015,0.0152
+SE3,solar,expected output,0.9375,0.0088,0.0536
+SE3,solar,best amount,0.1002,0.1114,0.7885
+SE3,solar,best amount 2027-2029,0.9684,0.0036,0.028
+SE3,solar,ppa,0.0,0.3608,0.6392
+SE3,onshore,none,0.9862,0.012,0.0018
+SE3,onshore,expected output,0.6627,0.2454,0.0919
+SE3,onshore,best amount,0.103,0.6696,0.2273
+SE3,onshore,best amount 2027-2029,0.9709,0.0238,0.0053
+SE3,onshore,ppa,0.0,0.8905,0.1095
+FI,solar,none,0.9918,0.0017,0.0065
+FI,solar,expected output,0.6436,0.0749,0.2815
+FI,solar,best amount,0.1005,0.1892,0.7103
+FI,solar,best amount 2027-2029,0.9804,0.0041,0.0155
+FI,solar,ppa,0.0,0.4937,0.5063
+FI,onshore,none,0.9779,0.0124,0.0097
+FI,onshore,expected output,0.8949,0.0441,0.061
+FI,onshore,best amount,0.1026,0.412,0.4855
+FI,onshore,best amount 2027-2029,0.9523,0.0248,0.0229
+FI,onshore,ppa,0.0,0.837,0.163
+DE,solar,none,0.9884,0.0021,0.0094
+DE,solar,expected output,0.8953,0.0248,0.0798
+DE,solar,best amount,0.0983,0.2026,0.699
+DE,solar,best amount 2027-2029,0.976,0.0061,0.0179
+DE,solar,ppa,0.0,0.669,0.331
+DE,onshore,none,0.995,0.0047,0.0003
+DE,onshore,expected output,0.5797,0.4063,0.014
+DE,onshore,best amount,0.1009,0.8674,0.0317
+DE,onshore,best amount 2027-2029,0.9881,0.0114,0.0005
+DE,onshore,ppa,0.0,0.9707,0.0293
+DK1 (last 12 months),solar,none,0.9944,0.0019,0.0037
+DK1 (last 12 months),solar,expected output,0.9421,0.0148,0.0431
+DK1 (last 12 months),solar,best amount,0.1046,0.246,0.6494
+DK1 (last 12 months),solar,best amount 2027-2029,0.9904,0.0032,0.0064
+DK1 (last 12 months),solar,ppa,0.0,0.4689,0.5311
+DK1 (last 12 months),onshore,none,0.9897,0.0049,0.0054
+DK1 (last 12 months),onshore,expected output,0.806,0.0998,0.0941
+DK1 (last 12 months),onshore,best amount,0.1062,0.454,0.4398
+DK1 (last 12 months),onshore,best amount 2027-2029,0.9835,0.0078,0.0087
+DK1 (last 12 months),onshore,ppa,0.0,0.9466,0.0534

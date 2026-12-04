@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
 from areas import AREAS
 
@@ -14,6 +15,12 @@ SOLAR, WIND = "#f59e0b", "#0ea5e9"
 AREA_COLOR = {"DK1": "#c2410c", "SE3": "#0ea5e9", "FI": "#16a34a", "DE": "#6b7280"}
 NAME = {"DK1": "DK1", "SE3": "SE3", "FI": "Finland", "DE": "Germany", "DK1 (last 12 months)": "DK1, last 12 months' price"}
 TECH = {"solar": "Solar", "onshore": "Onshore wind"}
+# selling ahead: the five choices, and what causes the risk that is left
+HOW = {"none": "Do nothing", "expected output": "Sell all", "best amount": "Best amount",
+       "best amount 2027-2029": "2027-2029 only", "ppa": "PPA"}
+AXIS = {"none": "Do<br>nothing", "expected output": "Sell all<br>ahead", "best amount": "Best<br>amount",
+        "best amount 2027-2029": "Best amount,<br>2027-2029", "ppa": "PPA"}
+SOURCE = {"price": ("Price level", "#9a3412"), "weather": ("Weather", "#0f766e"), "timing": ("Timing", "#a8a29e")}
 FONT = "IBM Plex Sans, Segoe UI, Helvetica Neue, Arial, sans-serif"
 PLOTLY_JS = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"
 
@@ -21,6 +28,8 @@ prices = pd.read_csv("results/ppa_prices.csv")
 inputs = pd.read_csv("results/ppa_inputs.csv")
 risk = pd.read_csv("results/ppa_risk.csv")
 hedge = pd.read_csv("results/ppa_hedge.csv")
+split = pd.read_csv("results/ppa_hedge_split.csv")
+checks = pd.read_csv("results/ppa_hedge_checks.csv")
 sens = pd.read_csv("results/ppa_sensitivity.csv")
 sample = pd.read_csv("results/ppa_dk1_sample.csv")
 yearly = pd.read_csv("results/capture_yearly.csv")
@@ -34,8 +43,8 @@ data_to = windows["end"].max()
 cases = list(prices["case"].unique())
 
 
-def chart(fig, height=340):
-    fig.update_layout(height=height, margin=dict(l=10, r=10, t=10, b=10), font=dict(family=FONT, color=GREY, size=12),
+def chart(fig, height=340, top=10):
+    fig.update_layout(height=height, margin=dict(l=10, r=10, t=top, b=10), font=dict(family=FONT, color=GREY, size=12),
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", hovermode="x unified",
                       legend=dict(orientation="h", x=0, y=-0.18, font=dict(color=INK)))
     fig.update_xaxes(showgrid=False, linecolor=LINE)
@@ -77,8 +86,12 @@ def cap(area, year, col):
     return r[col].iloc[0] if len(r) else float("nan")
 
 
-def h(case, tech, col):
-    return hedge[(hedge["case"] == case) & (hedge["tech"] == tech)][col].iloc[0]
+def h(case, tech, how, col="var"):
+    return hedge[(hedge["case"] == case) & (hedge["tech"] == tech) & (hedge["hedge"] == how)][col].iloc[0]
+
+
+def part(case, tech, how, source):
+    return split[(split["case"] == case) & (split["tech"] == tech) & (split["hedge"] == how)][source].iloc[0]
 
 
 # charts
@@ -155,6 +168,23 @@ fig.update_xaxes(title_text="What the wind farm earns over 10 years, million €
 fig.update_yaxes(showticklabels=False)
 risk_hist = chart(fig, 340)
 
+# selling ahead, dk1: how bad a bad case is for each choice, split by what causes it
+fig = make_subplots(rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.05,
+                    subplot_titles=[TECH["onshore"], TECH["solar"]])
+for i, t in enumerate(["onshore", "solar"], start=1):
+    for s, (name, color) in SOURCE.items():
+        fig.add_trace(go.Bar(x=[AXIS[k] for k in HOW], y=[h("DK1", t, k) * part("DK1", t, k, s) for k in HOW],
+                             name=name, legendgroup=s, showlegend=i == 1,
+                             marker=dict(color=color, line=dict(color="#ffffff", width=1)),
+                             hovertemplate=f"{name}: %{{y:.1f}} million €<extra></extra>"), row=1, col=i)
+    fig.add_trace(go.Scatter(x=[AXIS[k] for k in HOW], y=[h("DK1", t, k) for k in HOW], mode="text",
+                             text=[f"{h('DK1', t, k):.1f}" for k in HOW], textposition="top center",
+                             textfont=dict(color=INK), showlegend=False, hoverinfo="skip"), row=1, col=i)
+fig.update_layout(barmode="stack")
+fig.update_yaxes(range=[0, 1.15 * max(h("DK1", t, "none") for t in TECH)])
+fig.update_yaxes(title_text="million €", row=1, col=1)
+ahead_chart = chart(fig, 400, top=36)  # room for the two titles
+
 # tables
 price_table = table(["", "Price level", "Baseload", "Solar", "Onshore wind"], [
     [NAME[c], f"{inputs[inputs['case'] == c]['price_level'].iloc[0]:.1f}", f"{p(c, 'onshore', 'baseload_price'):.1f}",
@@ -181,14 +211,24 @@ risk_table = table(["", "Technology", "Park, no PPA", "Park, pay-as-produced", "
      f"{v(a, t, 'baseload', 'park'):.1f}", f"{v(a, t, 'pay-as-produced', 'buyer'):.1f}",
      f"{v(a, t, 'baseload', 'buyer'):.1f}"]
     for a in AREAS for t in TECH if ((risk["case"] == a) & (risk["tech"] == t)).any()], left=2)
-hedge_table = table(["", "Technology", "Average output", "Sell forward", "Spread of income cut by"], [
-    [NAME[r.case], TECH[r.tech], f"{r.average_output_mw:.1f} MW", f"{r.hedge_mw:.1f} MW", f"{r.reduction:.0%}"]
-    for r in hedge.itertuples() if r.case in AREAS], left=2)
+ahead_table = table(["", "Technology", *HOW.values(), "Best amount sold"], [
+    [NAME[a], TECH[t], *[f"{h(a, t, k):.1f}" for k in HOW],
+     f"{h(a, t, 'best amount', 'mw'):.1f} of {h(a, t, 'none', 'output_mw'):.1f} MW"]
+    for a in AREAS for t in TECH if ((hedge["case"] == a) & (hedge["tech"] == t)).any()], left=2)
 volume_table = table(["", "Technology", "Year-to-year spread", "P90 year", "Worst of 35"], [
     [NAME[a], TECH[t], f"{volume.loc[f'{a}_{t}', 'std']:.1%}", f"{volume.loc[f'{a}_{t}', 'p90']:.0%}",
      f"{volume.loc[f'{a}_{t}', 'worst']:.0%}"] for t in ["onshore", "solar"] for a in AREAS], left=2)
 
 dk = {t: p("DK1", t) for t in TECH}
+mw = {t: h("DK1", t, "best amount", "mw") for t in TECH}
+out = {t: h("DK1", t, "none", "output_mw") for t in TECH}
+capture = {t: inputs[(inputs["case"] == "DK1") & (inputs["tech"] == t)]["capture_rate"].iloc[0] for t in TECH}
+left = part("DK1", "onshore", "best amount", "weather") + part("DK1", "onshore", "best amount", "timing")
+ppa_left = "the weather" if part("DK1", "onshore", "ppa", "weather") > 0.5 else "the weather and the timing"
+lk = checks[(checks["check"] == "linked") & (checks["tech"] == "onshore")].set_index("hedge")
+link = {"rho": lk.loc["best amount", "rho"], "years": lk.loc["best amount", "years"],
+        "cut": 1 - lk.loc["best amount", "bad"] / lk.loc["none", "bad"]}
+cut_best = 1 - h("DK1", "onshore", "best amount") / h("DK1", "onshore", "none")
 alt = {t: p("DK1 (last 12 months)", t) for t in TECH}
 level = {c: inputs[inputs["case"] == c]["price_level"].iloc[0] for c in inputs["case"].unique()}
 ratio = {a: lv(a, 2027) / lv("DK1", 2027) for a in AREAS}
@@ -334,13 +374,40 @@ PPA and {v('DK1', 'onshore', 'pay-as-produced', 'park'):.0f} million € with on
 takes on {v('DK1', 'onshore', 'pay-as-produced', 'buyer'):.0f} million €. The buyer of a baseload PPA takes on even
 more, because it gets power at a fixed price in every hour, including the cheap ones.</p>
 
-<h2>Hedging a park without a PPA</h2>
-<div class="card">{hedge_table}<p class="note">Baseload sold forward at the expected price level: the amount that makes the
-10-year income steadiest.</p></div>
-<p>A park that stays merchant can still sell part of its output forward as baseload. Selling a bit less than the average
-output, for DK1 wind {h('DK1', 'onshore', 'hedge_mw'):.1f} MW of {h('DK1', 'onshore', 'average_output_mw'):.1f} MW, cuts
-the spread of its 10-year income by {h('DK1', 'onshore', 'reduction'):.0%}. What's left is weather and timing, which a
-baseload hedge can't touch. In practice the forwards beyond a few years are thin, so this is easier on paper.</p>
+<h2>Without a PPA: selling power ahead</h2>
+<p>A park without a PPA sells at the day-ahead price, the price set the day before for each hour, so its income goes up
+and down with that price. It can also agree today to sell a fixed amount every hour for the coming years, at a price
+set now. How much of the risk does that take away, and how close does it get to a PPA?</p>
+<p>Three things move the park's income over the ten years: the price level (power can be expensive or cheap for years),
+the weather (a calm or dark year produces less) and the timing (parks like it all produce in the same hours, and those
+hours pay less). Selling a fixed amount ahead only helps with the first.</p>
+<div class="card">{ahead_chart}<p class="note">DK1. A bad ten years: one that only happens 1 time in 20. The bars show
+how far below normal the park's income falls then, in million € in today's money, split by cause. Selling ahead is at
+the expected price, so on average it costs nothing.</p></div>
+<p>In a bad ten years the DK1 wind farm earns {h('DK1', 'onshore', 'none'):.1f} million € less than normal. Selling
+all the power it expects to produce ahead brings that to {h('DK1', 'onshore', 'expected output'):.1f} million €.
+Selling less does better: the best amount is {mw['onshore']:.1f} MW, out of an average output of
+{out['onshore']:.1f} MW, and it brings the loss to {h('DK1', 'onshore', 'best amount'):.1f} million €. A PPA brings
+it to {h('DK1', 'onshore', 'ppa'):.1f} million €.</p>
+<p>Why less than all of it: wind produces when prices are low, so it sells at only {capture['onshore']:.0%} of the
+average price (its capture rate). When prices rise, its income rises like {mw['onshore'] / out['onshore']:.0%} of its
+output, not all of it. Selling all of it ahead overdoes it: then the park loses when prices rise. Solar is the same:
+the best amount is {mw['solar']:.1f} MW out of {out['solar']:.1f}.</p>
+<p>What is left after selling the best amount is {'mostly' if left > 0.5 else 'partly'} weather and timing
+({left:.0%} of it for wind), which a fixed amount every hour can't fix. A PPA also removes the timing risk, because the
+buyer takes the power whenever it comes. What a PPA leaves a wind farm is mainly {ppa_left}.</p>
+<p>The catch: this needs selling ahead for all ten years, and contracts to sell power ahead in the area are only
+offered about three years out. Selling the best amount for 2027-2029 only brings the wind farm's loss to
+{h('DK1', 'onshore', 'best amount 2027-2029'):.1f} million €, from {h('DK1', 'onshore', 'none'):.1f}. On paper,
+selling ahead does almost what a PPA does. With what can actually be sold, it takes away
+{1 - h('DK1', 'onshore', 'best amount 2027-2029') / h('DK1', 'onshore', 'none'):.0%} of the loss.</p>
+<div class="card">{ahead_table}<p class="note">How much less than normal the park earns in a bad ten years (1 in 20),
+million € in today's money. Last column: MW sold ahead, out of the park's average output.</p></div>
+<p>A check: the model picks the weather and the price level independently each year, but in DK1 prices have been
+lower in windy years (correlation {link['rho']:.2f} over {link['years']:.0f} years). With that link built in, selling
+the best amount still cuts the wind farm's bad-case loss by {link['cut']:.0%}
+{'either way' if round(100 * link['cut']) == round(100 * cut_best) else f"(against {cut_best:.0%} without it)"}, so
+the result {"doesn't" if abs(link['cut'] - cut_best) < 0.05 else 'partly does'} depend on picking them independently.</p>
 
 <h2>How much the weather matters</h2>
 <div class="card">{volume_table}<p class="note">Production in each of 35 weather years, 1991-2025, as a share of an

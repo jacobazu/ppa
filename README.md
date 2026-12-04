@@ -22,6 +22,7 @@ Prices are in euros of each year (nominal).
 | Hourly patterns | prices and production in the last three 12-month periods | ENTSO-E |
 | Weather | 35 weather years, 1991 to 2025. Wind through a Vestas V126-3.45 MW power curve | [Open-Meteo](https://open-meteo.com) (ERA5); [Open Energy Database](https://openenergyplatform.org) via windpowerlib |
 | Fair price | the production-weighted expected price, split into the price level, the profile of the park, and the covariance of price and volume | [Qorbanian et al.](https://arxiv.org/abs/2403.08846); [Chatziandreou and Karbach (2026)](https://ideas.repec.org/p/arx/papers/2607.27814.html) |
+| Selling ahead | a fixed amount sold every hour at the expected price level, so it costs nothing on average. Five cases: none, the expected output, the amount that cuts the spread most, the same for 2027 to 2029 only, and a PPA that pays for what is produced. The risk left is split into price level, weather and timing (Shapley values) | Ederington (1979); Shapley (1953) |
 | Discount rate | 5.6% a year: 3.5% real plus 2% inflation | Finansministeriet, nøgletal, February 2026; ECB's inflation target |
 
 ### My choices
@@ -35,18 +36,20 @@ Prices are in euros of each year (nominal).
 - **Negative prices:** the park stops when the price is below zero, and the buyer doesn't pay for those hours.
 - **No risk premium:** both sides get the same expected value.
 - **Risk:** the 1 in 20 worst outcome over the 10 years, and the average below it.
+- **Selling ahead:** area forwards are listed about three years out, so 2027 to 2029 is the realistic case. All ten years shows the most it could do.
 
 ## Checks against other sources
 
 - Energistyrelsen expects a DK1 price of about 67 €/MWh on average over 2027 to 2036, in 2025 prices (SØB25). That path is the main case.
 - With Energistyrelsen's full-load hours for new parks in Denmark, 3,500 for onshore wind and about 1,450 for ground-mounted solar (KF25, tables 4.6 and 4.7), 100 GWh a year is about 29 MW of wind or 69 MW of solar.
 - Pexapark reported 10-year pay-as-produced PPA prices in DK1 of 31 to 55 €/MWh for solar and 33 to 65 €/MWh for onshore wind ([April 2025](https://pexapark.com/blog/prmc-denmark-shows-widening-gap-between-bid-prices/)). Those include the buyer's risk premium, mine don't.
+- In DK1, windy years have had lower prices than the year before suggested: correlation -0.52 over 2001 to 2025 (`inputs/dk1_yearly.csv` and the weather years). The model picks weather and price level independently. With the link built in, selling the best amount ahead takes away as much risk as before.
 
 ## Not included
 
 - Grid tariffs, subsidies and the buyer going bankrupt.
 - Market forward prices. The level is an official outlook, which can differ from what the market prices today.
-- A link between windy years and low prices. Price level and weather are drawn separately, so the covariance part only comes from the hourly patterns.
+- A link between windy years and low prices in the fair prices. Price level and weather are drawn separately, so the covariance part only comes from the hourly patterns. For selling ahead the link is checked (see above).
 - A risk premium, balancing costs and the value of guarantees of origin, which real prices include.
 - Further cannibalisation. If more solar is built, solar will earn less than in 2023 to 2025.
 - Price changes estimated on DK1 alone. Swedish and Finnish prices follow hydro and may move differently.
