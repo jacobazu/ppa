@@ -1,0 +1,38 @@
+# fair ppa price and risk: on a change to the code, runs ppa.py, the method note and the page, and saves them
+name: ppa
+
+on:
+  push:
+    branches: [main]
+    paths: ["ppa.py", "report.py", "areas.py", "notes/method.tex", ".github/workflows/ppa.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SOURCE_DATE_EPOCH: "1764806400"   # the same pdf every run
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python ppa.py
+      - name: Method note
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends latexmk texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended
+          cd notes && latexmk -pdf -interaction=nonstopmode -halt-on-error method.tex
+      - run: python report.py
+      - name: Save results
+        run: |
+          git config user.name jacobazu
+          git config user.email jacobqazizada12@gmail.com
+          git add results docs notes/method.pdf
+          git diff --cached --quiet || git commit -m ppa
+          git pull --rebase && git push

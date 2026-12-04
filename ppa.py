@@ -17,10 +17,10 @@ RATE = 1.035 * (1 + INFLATION) - 1  # finansministeriet's 3.5% real (noegletal, 
 ALPHA = 0.05
 N = 20_000
 SEED = 1
-# energistyrelsen, soeb25 (final, 26 march 2026), table 7: kr/mwh in 2025 prices, 7.46 kr/eur
+# price level from public sources only, no exchange prices. dk1: energistyrelsen's outlook, soeb25 (final,
+# 26 march 2026), table 7: kr/mwh in 2025 prices, 7.46 kr/eur
 SOEB25 = np.array([580, 650, 570, 480, 460, 460, 440, 440, 440, 500]) / 7.46 * (1 + INFLATION) ** (YEARS - 2025)
 
-forwards = pd.read_csv("inputs/forwards.csv")
 windows = pd.read_csv("results/capture_windows.csv")
 volume = pd.read_csv("results/volume_years.csv", index_col="year")
 pl = pd.read_csv("results/price_level.csv", index_col="name")["value"]
@@ -30,7 +30,7 @@ rng = np.random.default_rng(SEED)
 T = len(YEARS)
 pick = rng.integers(3, size=(N, T))            # which 12-month period gives the hourly pattern
 weather = rng.integers(10 ** 6, size=(N, T))   # which weather year
-u = np.zeros((N, T))                            # log price level around the forward, ar(1)
+u = np.zeros((N, T))                            # log price level around the expected level, ar(1)
 for k in range(T):
     u[:, k] = (pl["phi"] * u[:, k - 1] if k else 0) + pl["sigma"] * rng.standard_normal(N)
 shock = np.exp(u - pl["sigma"] ** 2 * np.cumsum(pl["phi"] ** (2 * np.arange(T))) / 2)  # mean 1 every year
@@ -61,9 +61,13 @@ def simulate(level, pat, area, t, stop=True, trend=False, latest=False):
     return price, h, mwh, price * r * mwh, VOLUME / 8760 * kept.mean()
 
 
-cases = {a: forwards[forwards["area"] == a].set_index("year")["price"].reindex(YEARS).ffill().to_numpy()
-         for a in AREAS}
-cases["DK1 (SOEB25)"] = SOEB25
+# se3, finland and germany have no outlook like it: they follow dk1's at their average price relative to dk1 over
+# the last three 12-month periods
+base = windows.groupby("area")["baseload"].mean()
+cases = {a: SOEB25 * base[a] / base["DK1"] for a in AREAS}
+# dk1 also at the last 12 months' average price, held flat in real terms
+last = windows[(windows["area"] == "DK1") & (windows["window"] == 1)]["baseload"].iloc[0]
+cases["DK1 (last 12 months)"] = last * (1 + INFLATION) ** (YEARS - 2026)
 variants = {"keeps producing at negative prices": dict(stop=False),
             "capture rate 1 point lower each year": dict(trend=True),
             "only the last 12 months' pattern": dict(latest=True)}
@@ -79,15 +83,15 @@ for case, level in cases.items():
         price, h, mwh, merchant, flat = simulate(level, pat, area, t)
         pap = pv(merchant).mean() / pv(mwh).mean()
         base = pv(price * flat * h).mean() / pv(flat * h).mean()
-        # split as in chatziandreou and karbach (2026): forward + profile + price-volume covariance
+        # split as in chatziandreou and karbach (2026): price level + profile + price-volume covariance
         q = mwh.mean(axis=0)
-        forward_part = (disc * level * q).sum() / (disc * q).sum()
-        profile_part = (disc * level * (merchant / price).mean(axis=0)).sum() / (disc * q).sum() - forward_part
+        level_part = (disc * level * q).sum() / (disc * q).sum()
+        profile_part = (disc * level * (merchant / price).mean(axis=0)).sum() / (disc * q).sum() - level_part
         inputs.append({"case": case, "tech": t, "price_level": level.mean(),
                        "capture_rate": pat[f"{t}_rate_stop"].mean(), "output_lost_negative": pat[f"{t}_lost"].mean()})
         prices.append({"case": case, "tech": t, "baseload_price": base, "pap_price": pap, "pap_share": pap / base,
-                       "forward_part": forward_part, "profile_part": profile_part,
-                       "covariance_part": pap - forward_part - profile_part})
+                       "level_part": level_part, "profile_part": profile_part,
+                       "covariance_part": pap - level_part - profile_part})
 
         m = 1e6
         park = {"merchant": pv(merchant), "pay-as-produced": pv(pap * mwh),
@@ -98,7 +102,7 @@ for case, level in cases.items():
         if case == "DK1":
             sample.update({f"{t}_{c}": v[:4000] / m for c, v in park.items()})
 
-        # sell some mw forward as baseload, at the forward price, to steady the 10-year income
+        # sell some mw forward as baseload, at the expected level, to steady the 10-year income
         fwd = pv((level - price) * h)
         hedge_mw = -np.cov(park["merchant"], fwd)[0, 1] / fwd.var(ddof=1)
         hedged = park["merchant"] + hedge_mw * fwd
@@ -112,6 +116,8 @@ for case, level in cases.items():
             sens.append({"case": case, "tech": t, "variant": name, "pap_price": pv(merchant_v).mean() / pv(mwh_v).mean()})
 
 Path("results").mkdir(exist_ok=True)
+pd.DataFrame([{"case": c, "year": y, "price": x} for c, lv in cases.items() for y, x in zip(YEARS, lv)]).round(2).to_csv(
+    "results/ppa_levels.csv", index=False)
 for name, rows in [("inputs", inputs), ("prices", prices), ("risk", risks), ("hedge", hedges), ("sensitivity", sens)]:
     pd.DataFrame(rows).round(4).to_csv(f"results/ppa_{name}.csv", index=False)
 pd.DataFrame(sample).round(3).to_csv("results/ppa_dk1_sample.csv", index=False)

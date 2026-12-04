@@ -1,0 +1,11 @@
+case,tech,price_level,capture_rate,output_lost_negative
+DK1,solar,76.2199,0.76,0.0993
+DK1,onshore,76.2199,0.8288,0.0475
+SE3,solar,45.3898,0.6868,0.0985
+SE3,onshore,45.3898,0.8531,0.0646
+FI,solar,43.8575,0.884,0.0681
+FI,onshore,43.8575,0.672,0.0688
+DE,solar,81.6648,0.7588,0.2133
+DE,onshore,81.6648,0.9148,0.0709
+DK1 (last 12 months),solar,116.5395,0.76,0.0993
+DK1 (last 12 months),onshore,116.5395,0.8288,0.0475

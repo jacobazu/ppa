@@ -1,0 +1,51 @@
+case,tech,contract,side,mean,p5,var,es
+DK1,solar,merchant,park,39.3436,23.3926,15.9509,18.6599
+DK1,solar,pay-as-produced,park,39.3436,38.2768,1.0668,1.3169
+DK1,solar,baseload,park,39.3436,32.2099,7.1337,9.9222
+DK1,solar,pay-as-produced,buyer,-0.0,-15.9365,15.9365,18.6212
+DK1,solar,baseload,buyer,-0.0,-20.927,20.927,24.4758
+DK1,onshore,merchant,park,45.4066,26.8741,18.5325,21.6018
+DK1,onshore,pay-as-produced,park,45.4066,43.788,1.6186,2.0368
+DK1,onshore,baseload,park,45.4066,39.5069,5.8998,8.2456
+DK1,onshore,pay-as-produced,buyer,-0.0,-18.3467,18.3467,21.5382
+DK1,onshore,baseload,buyer,-0.0,-22.1313,22.1313,25.8843
+SE3,solar,merchant,park,21.2302,12.557,8.6732,10.1089
+SE3,solar,pay-as-produced,park,21.2302,20.5544,0.6758,0.8293
+SE3,solar,baseload,park,21.2302,15.7478,5.4824,7.6884
+SE3,solar,pay-as-produced,buyer,-0.0,-8.6383,8.6383,10.0626
+SE3,solar,baseload,buyer,-0.0,-12.4738,12.4738,14.5891
+SE3,onshore,merchant,park,27.2687,16.1088,11.1599,12.9851
+SE3,onshore,pay-as-produced,park,27.2687,25.8502,1.4185,1.7811
+SE3,onshore,baseload,park,27.2687,23.9733,3.2954,4.6372
+SE3,onshore,pay-as-produced,buyer,-0.0,-11.0821,11.0821,12.9536
+SE3,onshore,baseload,buyer,-0.0,-12.9428,12.9428,15.1377
+FI,solar,merchant,park,27.1695,16.0994,11.0701,12.8832
+FI,solar,pay-as-produced,park,27.1695,26.3768,0.7927,0.9715
+FI,solar,baseload,park,27.1695,24.661,2.5085,3.5605
+FI,solar,pay-as-produced,buyer,0.0,-11.1007,11.1007,12.9154
+FI,solar,baseload,buyer,-0.0,-12.4587,12.4587,14.5714
+FI,onshore,merchant,park,20.6266,12.1661,8.4605,9.8549
+FI,onshore,pay-as-produced,park,20.6266,19.5289,1.0977,1.3555
+FI,onshore,baseload,park,20.6266,14.6923,5.9343,8.3017
+FI,onshore,pay-as-produced,buyer,0.0,-8.4675,8.4675,9.8509
+FI,onshore,baseload,buyer,-0.0,-12.4493,12.4493,14.5605
+DE,solar,merchant,park,36.8075,21.8235,14.984,17.4862
+DE,solar,pay-as-produced,park,36.8075,35.7657,1.0418,1.284
+DE,solar,baseload,park,36.8075,29.9496,6.8579,9.6374
+DE,solar,pay-as-produced,buyer,0.0,-14.9189,14.9189,17.4345
+DE,solar,baseload,buyer,-0.0,-19.584,19.584,22.9051
+DE,onshore,merchant,park,52.3108,31.043,21.2678,24.8033
+DE,onshore,pay-as-produced,park,52.3108,50.3287,1.9821,2.4766
+DE,onshore,baseload,park,52.3108,48.5827,3.7281,5.2533
+DE,onshore,pay-as-produced,buyer,-0.0,-21.2087,21.2087,24.7865
+DE,onshore,baseload,buyer,-0.0,-23.1281,23.1281,27.0502
+DK1 (last 12 months),solar,merchant,park,59.1963,34.9498,24.2464,28.2792
+DK1 (last 12 months),solar,pay-as-produced,park,59.1963,57.5911,1.6051,1.9815
+DK1 (last 12 months),solar,baseload,park,59.1963,48.3986,10.7976,15.1452
+DK1 (last 12 months),solar,pay-as-produced,buyer,-0.0,-24.2082,24.2082,28.2165
+DK1 (last 12 months),solar,baseload,buyer,0.0,-31.8828,31.8828,37.097
+DK1 (last 12 months),onshore,merchant,park,68.3182,40.1491,28.169,32.736
+DK1 (last 12 months),onshore,pay-as-produced,park,68.3182,65.8828,2.4353,3.0645
+DK1 (last 12 months),onshore,baseload,park,68.3182,59.4641,8.8541,12.5777
+DK1 (last 12 months),onshore,pay-as-produced,buyer,-0.0,-27.9086,27.9086,32.6479
+DK1 (last 12 months),onshore,baseload,buyer,-0.0,-33.7176,33.7176,39.2318
