@@ -13,7 +13,7 @@ from areas import AREAS
 INK, GREY, LINE, GRID = "#1f2328", "#6b7280", "#e5ddd3", "#f1ebe4"
 SOLAR, WIND = "#f59e0b", "#0ea5e9"
 AREA_COLOR = {"DK1": "#c2410c", "SE3": "#0ea5e9", "FI": "#16a34a", "DE": "#6b7280"}
-NAME = {"DK1": "DK1", "SE3": "SE3", "FI": "Finland", "DE": "Germany", "DK1 (last 12 months)": "DK1, last 12 months' price"}
+NAME = {"DK1": "DK1", "SE3": "SE3", "FI": "Finland", "DE": "Germany", "DK1 (SOEB25)": "DK1, Energistyrelsen's outlook"}
 TECH = {"solar": "Solar", "onshore": "Onshore wind"}
 # selling ahead: the five choices, and what causes the risk that is left
 HOW = {"none": "Do nothing", "expected output": "Sell all", "best amount": "Best amount",
@@ -40,6 +40,7 @@ volume = pd.read_csv("results/volume_summary.csv", index_col="case")
 pl = pd.read_csv("results/price_level.csv", index_col="name")["value"]
 levels = pd.read_csv("results/ppa_levels.csv")
 data_to = windows["end"].max()
+fwd_date = pd.read_csv("inputs/forwards.csv")["trade_date"].iloc[0]
 cases = list(prices["case"].unique())
 
 
@@ -106,7 +107,7 @@ fig.update_yaxes(ticksuffix=" €")
 price_chart = chart(fig, 360)
 
 fig = go.Figure()
-for c in [*AREAS, "DK1 (last 12 months)"]:
+for c in [*AREAS, "DK1 (SOEB25)"]:
     f = levels[levels["case"] == c]
     fig.add_trace(go.Scatter(x=f["year"], y=f["price"], name=NAME[c], mode="lines+markers",
                              line=dict(color=AREA_COLOR[c.split()[0]], width=2.5, dash="dash" if c not in AREAS else None)))
@@ -195,7 +196,7 @@ window_table = table(["", "Negative hours", "Solar", "Onshore wind", "Solar outp
     [NAME[a], f"{win(a, 1, 'negative_hours'):.1%}", f"{win(a, 1, 'solar_rate_stop'):.0%}",
      f"{win(a, 1, 'onshore_rate_stop'):.0%}", f"{win(a, 1, 'solar_lost'):.0%}", f"{win(a, 1, 'onshore_lost'):.0%}"]
     for a in AREAS])
-split_table = table(["", "Technology", "Price level", "Profile", "Covariance", "Fair price"], [
+split_table = table(["", "Technology", "Forward", "Profile", "Covariance", "Fair price"], [
     [NAME[r.case], TECH[r.tech], f"{r.level_part:.1f}", f"{r.profile_part:.1f}", f"{r.covariance_part:.1f}",
      f"{r.pap_price:.1f}"] for r in prices.itertuples() if r.case in AREAS], left=2)
 variants = ["main case", "only the last 12 months' pattern", "keeps producing at negative prices",
@@ -229,9 +230,9 @@ lk = checks[(checks["check"] == "linked") & (checks["tech"] == "onshore")].set_i
 link = {"rho": lk.loc["best amount", "rho"], "years": lk.loc["best amount", "years"],
         "cut": 1 - lk.loc["best amount", "bad"] / lk.loc["none", "bad"]}
 cut_best = 1 - h("DK1", "onshore", "best amount") / h("DK1", "onshore", "none")
-alt = {t: p("DK1 (last 12 months)", t) for t in TECH}
+alt = {t: p("DK1 (SOEB25)", t) for t in TECH}
 level = {c: inputs[inputs["case"] == c]["price_level"].iloc[0] for c in inputs["case"].unique()}
-ratio = {a: lv(a, 2027) / lv("DK1", 2027) for a in AREAS}
+nordic = levels[levels["case"].isin(["SE3", "FI"])]["price"]
 neg_share = {a: win(a, 1, "negative_hours") for a in AREAS}
 html = f"""<!doctype html>
 <html lang="en">
@@ -268,7 +269,7 @@ html = f"""<!doctype html>
 <main>
 <h1>What is a fair price for a 10-year solar or wind PPA?</h1>
 <div class="by">DK1, SE3, Finland and Germany. Jacob Qazizada, {date.today():%B %Y}. Prices and production up to
-{data_to}.</div>
+{data_to}, forward prices from {fwd_date}.</div>
 
 <p>Most new wind and solar in the Nordics is built on a power purchase agreement, a PPA. The park sells its power to a
 buyer at a fixed price for ten years or more, so it has a known income to borrow against. The buyer, often a large
@@ -293,21 +294,25 @@ baseload price. Price level: the yearly level shown below, averaged over the sam
 A baseload contract would be {p('DK1', 'onshore', 'baseload_price'):.0f}. The gap is what the park's timing costs:
 it produces when everyone like it produces, and those hours are cheap. Solar loses more than wind everywhere except
 Finland, where years of fast wind building have made wind the cheap kind of power.</p>
-<p>The price level matters a lot. If DK1 stayed at the last 12 months' price, fair prices would be
-{alt['onshore']:.0f} €/MWh for wind and {alt['solar']:.0f} €/MWh for solar.</p>
+<p>The price level matters a lot. With Energistyrelsen's official outlook instead of the forward prices, DK1's
+fair prices would be {alt['onshore']:.0f} €/MWh for wind and {alt['solar']:.0f} €/MWh for solar.</p>
 
-<h2>The price level</h2>
-<div class="card">{level_chart}<p class="note">€/MWh, nominal, with 2% inflation a year. Dashed: DK1 at the last 12
-months' average price, held flat in real terms.</p></div>
-<p>A PPA is priced on what power will be worth over the ten years of the contract. Forward prices would show that,
-but exchange prices can't be republished. So the level here is Energistyrelsen's official outlook for DK1 (SØB25).
-It puts DK1 at {lv('DK1', 2027):.0f} €/MWh in 2027 and {lv('DK1', 2036):.0f} in 2036.</p>
-<p>SE3, Finland and Germany have no public outlook like it. They follow DK1's, at their average price relative to DK1
-over the last three 12-month periods: Germany {ratio['DE']:.2f} times DK1, SE3 {ratio['SE3']:.2f}, Finland
-{ratio['FI']:.2f}. This keeps the areas comparable. But SE3 and Finland get Denmark's price path, while their own
-prices depend on hydro and nuclear.</p>
-<p>At the last 12 months' average, held flat in real terms, DK1 would average {level['DK1 (last 12 months)']:.0f}
-€/MWh instead of {level['DK1']:.0f}. I run DK1 both ways.</p>
+<h2>The price level: forward prices</h2>
+<div class="card">{level_chart}<p class="note">€/MWh, nominal. Settlement prices of baseload year futures on
+{fwd_date}. DK1, SE3 and Finland: Euronext's Nordic system price plus the area's EPAD (the price difference to the
+system price). Germany: EEX. Dashed: Energistyrelsen's outlook for DK1.</p></div>
+<p>A PPA is priced on what power will be worth over the ten years of the contract. Forward prices are the market's
+answer: the price at which power for a later year can be sold today. DK1 trades at {lv('DK1', 2027):.0f} €/MWh for
+2027 and falls to {lv('DK1', 2036):.0f} by 2036. Germany follows almost the same path. SE3 and Finland sit at
+{nordic.min():.0f}-{nordic.max():.0f} €/MWh, held down by hydro and nuclear.</p>
+<p>Two practical problems. The futures beyond about 2030 hardly trade, so those prices are thin. And the EPADs, which
+turn the Nordic system price into an area price, only go to 2029 for DK1 and 2030 for SE3 and Finland. After that I
+keep the last EPAD for SE3 and Finland. For DK1 I follow the German curve instead, with the 2029 gap between the two,
+because DK1 and German prices moved with a correlation of 0.93-0.96 in 2024-2026. Keeping DK1's last EPAD would have
+put DK1 above Germany for the whole 2030s, which I don't believe.</p>
+<p>Energistyrelsen's own outlook for DK1 (SØB25) averages {level['DK1 (SOEB25)']:.0f} €/MWh in nominal terms,
+{'below' if level['DK1 (SOEB25)'] < level['DK1'] else 'above'} the forwards' {level['DK1']:.0f}, so I run DK1 with
+both.</p>
 
 <h2>Why a park gets less than the average price</h2>
 <p>Say power costs 100 €/MWh on average over a year in DK1. A solar park would have earned about
@@ -340,8 +345,8 @@ when the park stops at negative prices.</p></div>
 <p>The model draws each year's hourly pattern from one of the last three 12-month periods. That keeps the real link
 between when a park produces and what power is worth in those hours, including the bad hours.</p>
 
-<h2>From price level to fair price</h2>
-<div class="card">{split_table}<p class="note">€/MWh. Split as in Chatziandreou and Karbach (2026): the price level,
+<h2>From forward price to fair price</h2>
+<div class="card">{split_table}<p class="note">€/MWh. Split as in Chatziandreou and Karbach (2026): the forward price,
 then what the production profile costs, then the covariance of price and volume across years.</p></div>
 <p>The profile is the whole story here. The covariance part is close to zero because I draw the yearly price level and
 the weather separately, so a windy year doesn't come with lower prices in the model. Inside each year that link is
@@ -383,7 +388,7 @@ the weather (a calm or dark year produces less) and the timing (parks like it al
 hours pay less). Selling a fixed amount ahead only helps with the first.</p>
 <div class="card">{ahead_chart}<p class="note">DK1. A bad ten years: one that only happens 1 time in 20. The bars show
 how far below normal the park's income falls then, in million € in today's money, split by cause. Selling ahead is at
-the expected price, so on average it costs nothing.</p></div>
+the forward price, which the model takes as the expected price, so on average it costs nothing.</p></div>
 <p>In a bad ten years the DK1 wind farm earns {h('DK1', 'onshore', 'none'):.1f} million € less than normal. Selling
 all the power it expects to produce ahead brings that to {h('DK1', 'onshore', 'expected output'):.1f} million €.
 Selling less does better: the best amount is {mw['onshore']:.1f} MW, out of an average output of
@@ -418,10 +423,11 @@ sunnier than the 35-year average, so part of the solar spread is a trend rather 
 
 <h2>Compared with the market</h2>
 <p>Pexapark reported 10-year pay-as-produced prices in DK1 of 31-55 €/MWh for solar and 33-65 €/MWh for wind in April
-2025. On Energistyrelsen's outlook DK1 wind lands at {dk['onshore']:.0f}, {where(dk['onshore'], 33, 65)} its range, and
-solar at {dk['solar']:.0f}, {where(dk['solar'], 31, 55)} its range. Real buyers take a risk premium and charge for
-balancing, which I don't. And my profiles are for the whole fleet; a new park with bigger turbines produces more evenly
-and would do a little better.</p>
+2025. On the forward prices DK1 wind lands at {dk['onshore']:.0f}, {where(dk['onshore'], 33, 65)} its range, and solar
+at {dk['solar']:.0f}, {where(dk['solar'], 31, 55)} its range. Real buyers take a risk premium and charge for balancing,
+which I don't. And my profiles are for the whole fleet; a new park with bigger turbines produces more evenly and would
+do a little better. With Energistyrelsen's outlook DK1 wind lands at {alt['onshore']:.0f} and solar at
+{alt['solar']:.0f}.</p>
 
 <h2>What I would add</h2>
 <ul>
@@ -438,7 +444,7 @@ weather year and a yearly price level around the expected path. Fair prices are 
 3.5% real plus 2% inflation). The full list of assumptions and their sources is in the
 <a href="https://github.com/jacobazu/ppa#assumptions">README</a>, the method on <a href="method.pdf">one page</a>.</p>
 <p class="note">Data: ENTSO-E (prices and production), Energi Data Service (DK1 prices 2000-2018), Open-Meteo / ERA5
-(weather, CC BY 4.0), Energistyrelsen (SØB25, KF25), Finansministeriet (discount rate).
+(weather, CC BY 4.0), Euronext and EEX (forward prices), Energistyrelsen (SØB25, KF25), Finansministeriet (discount rate).
 Not trading advice.</p>
 </main>
 </body>

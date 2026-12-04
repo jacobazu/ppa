@@ -17,11 +17,11 @@ Prices are in euros of each year (nominal).
 
 | | Assumption | Source |
 |---|---|---|
-| Price level | Energistyrelsen's outlook for DK1. SE3, Finland and Germany follow it at their average price relative to DK1 over the last three 12-month periods. DK1 is also run at the last 12 months' average, held flat in real terms | Energistyrelsen, SØB25, table 7; ENTSO-E |
+| Price level | exchange settlement prices of baseload year futures, 16 Oct 2026, in `inputs/forwards.csv`. DK1, SE3 and Finland: the Nordic system price plus the area's EPAD. DK1 is also run with Energistyrelsen's outlook | [Euronext](https://live.euronext.com/en/products/commodities/power-derivatives/contracts-list), [EEX](https://www.eex.com/en/market-data/market-data-hub); Energistyrelsen, SØB25, table 7 |
 | Price changes | the yearly average price follows an AR(1) in logs, estimated on DK1's yearly prices 2000 to 2025 | [Energi Data Service](https://www.energidataservice.dk), ENTSO-E |
 | Hourly patterns | prices and production in the last three 12-month periods | ENTSO-E |
 | Weather | 35 weather years, 1991 to 2025. Wind through a Vestas V126-3.45 MW power curve | [Open-Meteo](https://open-meteo.com) (ERA5); [Open Energy Database](https://openenergyplatform.org) via windpowerlib |
-| Fair price | the production-weighted expected price, split into the price level, the profile of the park, and the covariance of price and volume | [Qorbanian et al.](https://arxiv.org/abs/2403.08846); [Chatziandreou and Karbach (2026)](https://ideas.repec.org/p/arx/papers/2607.27814.html) |
+| Fair price | the production-weighted expected price, split into the forward price, the profile of the park, and the covariance of price and volume | [Qorbanian et al.](https://arxiv.org/abs/2403.08846); [Chatziandreou and Karbach (2026)](https://ideas.repec.org/p/arx/papers/2607.27814.html) |
 | Selling ahead | a fixed amount sold every hour at the expected price level, so it costs nothing on average. Five cases: none, the expected output, the amount that cuts the spread most, the same for 2027 to 2029 only, and a PPA that pays for what is produced. The risk left is split into price level, weather and timing (Shapley values) | Ederington (1979); Shapley (1953) |
 | Discount rate | 5.6% a year: 3.5% real plus 2% inflation | Finansministeriet, nøgletal, February 2026; ECB's inflation target |
 
@@ -29,7 +29,7 @@ Prices are in euros of each year (nominal).
 
 - **Contract:** 10 years, 2027 to 2036. The baseload volume is the park's average output.
 - **Size:** a park that produces 100 GWh in an average weather year, the same in every area.
-- **No forward prices:** exchange prices can't be republished, so the level uses public sources.
+- **After the last futures:** where the EPADs stop, SE3 and Finland keep their last EPAD. DK1 follows the German curve with its 2029 spread, since DK1 and German prices move together (correlation 0.93-0.96 in 2024-2026). The forward prices are updated by hand.
 - **Energistyrelsen's outlook** is in 2025 prices, so 2% inflation a year is added.
 - **Price changes:** the DK1 estimate is used in all four areas.
 - **Each year** draws one of the three 12-month patterns and one of the 35 weather years, separately.
@@ -40,7 +40,7 @@ Prices are in euros of each year (nominal).
 
 ## Checks against other sources
 
-- Energistyrelsen expects a DK1 price of about 67 €/MWh on average over 2027 to 2036, in 2025 prices (SØB25). That path is the main case.
+- Energistyrelsen expects a DK1 price of about 67 €/MWh on average over 2027 to 2036, in 2025 prices (SØB25). The model is also run with that path.
 - With Energistyrelsen's full-load hours for new parks in Denmark, 3,500 for onshore wind and about 1,450 for ground-mounted solar (KF25, tables 4.6 and 4.7), 100 GWh a year is about 29 MW of wind or 69 MW of solar.
 - Pexapark reported 10-year pay-as-produced PPA prices in DK1 of 31 to 55 €/MWh for solar and 33 to 65 €/MWh for onshore wind ([April 2025](https://pexapark.com/blog/prmc-denmark-shows-widening-gap-between-bid-prices/)). Those include the buyer's risk premium, mine don't.
 - In DK1, windy years have had lower prices than the year before suggested: correlation -0.52 over 2001 to 2025 (`inputs/dk1_yearly.csv` and the weather years). The model picks weather and price level independently. With the link built in, selling the best amount ahead takes away as much risk as before.
@@ -48,7 +48,6 @@ Prices are in euros of each year (nominal).
 ## Not included
 
 - Grid tariffs, subsidies and the buyer going bankrupt.
-- Market forward prices. The level is an official outlook, which can differ from what the market prices today.
 - A link between windy years and low prices in the fair prices. Price level and weather are drawn separately, so the covariance part only comes from the hourly patterns. For selling ahead the link is checked (see above).
 - A risk premium, balancing costs and the value of guarantees of origin, which real prices include.
 - Further cannibalisation. If more solar is built, solar will earn less than in 2023 to 2025.

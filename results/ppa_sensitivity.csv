@@ -1,41 +1,41 @@
 case,tech,variant,pap_price
-DK1,solar,main case,58.0944
-DK1,solar,keeps producing at negative prices,51.9164
-DK1,solar,capture rate 1 point lower each year,54.3415
-DK1,solar,only the last 12 months' pattern,57.9174
-DK1,onshore,main case,63.3959
-DK1,onshore,keeps producing at negative prices,60.2113
-DK1,onshore,capture rate 1 point lower each year,59.6433
-DK1,onshore,only the last 12 months' pattern,67.0273
-SE3,solar,main case,31.3194
-SE3,solar,keeps producing at negative prices,27.7625
-SE3,solar,capture rate 1 point lower each year,29.0844
-SE3,solar,only the last 12 months' pattern,33.0193
-SE3,onshore,main case,38.7701
-SE3,onshore,keeps producing at negative prices,36.1144
-SE3,onshore,capture rate 1 point lower each year,36.5354
-SE3,onshore,only the last 12 months' pattern,37.1617
-FI,solar,main case,38.7738
-FI,solar,keeps producing at negative prices,35.9874
-FI,solar,capture rate 1 point lower each year,36.6144
-FI,solar,only the last 12 months' pattern,35.2539
-FI,onshore,main case,29.463
-FI,onshore,keeps producing at negative prices,27.0765
-FI,onshore,capture rate 1 point lower each year,27.3036
-FI,onshore,only the last 12 months' pattern,27.8891
-DE,solar,main case,62.2296
-DE,solar,keeps producing at negative prices,45.9202
-DE,solar,capture rate 1 point lower each year,58.208
-DE,solar,only the last 12 months' pattern,62.9189
-DE,onshore,main case,74.8951
-DE,onshore,keeps producing at negative prices,69.1633
-DE,onshore,capture rate 1 point lower each year,70.8743
-DE,onshore,only the last 12 months' pattern,74.988
-DK1 (last 12 months),solar,main case,87.4087
-DK1 (last 12 months),solar,keeps producing at negative prices,78.1133
-DK1 (last 12 months),solar,capture rate 1 point lower each year,81.4102
-DK1 (last 12 months),solar,only the last 12 months' pattern,87.1402
-DK1 (last 12 months),onshore,main case,95.3846
-DK1 (last 12 months),onshore,keeps producing at negative prices,90.5931
-DK1 (last 12 months),onshore,capture rate 1 point lower each year,89.3866
-DK1 (last 12 months),onshore,only the last 12 months' pattern,100.8462
+DK1,solar,main case,67.3371
+DK1,solar,keeps producing at negative prices,60.1763
+DK1,solar,capture rate 1 point lower each year,63.3637
+DK1,solar,only the last 12 months' pattern,67.1358
+DK1,onshore,main case,73.4816
+DK1,onshore,keeps producing at negative prices,69.7903
+DK1,onshore,capture rate 1 point lower each year,69.5083
+DK1,onshore,only the last 12 months' pattern,77.6946
+SE3,solar,main case,37.0708
+SE3,solar,keeps producing at negative prices,32.8607
+SE3,solar,capture rate 1 point lower each year,34.409
+SE3,solar,only the last 12 months' pattern,39.0833
+SE3,onshore,main case,45.8914
+SE3,onshore,keeps producing at negative prices,42.7479
+SE3,onshore,capture rate 1 point lower each year,43.2299
+SE3,onshore,only the last 12 months' pattern,43.9878
+FI,solar,main case,50.1351
+FI,solar,keeps producing at negative prices,46.5322
+FI,solar,capture rate 1 point lower each year,47.3222
+FI,solar,only the last 12 months' pattern,45.5835
+FI,onshore,main case,38.0964
+FI,onshore,keeps producing at negative prices,35.0106
+FI,onshore,capture rate 1 point lower each year,35.2834
+FI,onshore,only the last 12 months' pattern,36.0615
+DE,solar,main case,69.0459
+DE,solar,keeps producing at negative prices,50.9498
+DE,solar,capture rate 1 point lower each year,64.9924
+DE,solar,only the last 12 months' pattern,69.8173
+DE,onshore,main case,83.1068
+DE,onshore,keeps producing at negative prices,76.7466
+DE,onshore,capture rate 1 point lower each year,79.0541
+DE,onshore,only the last 12 months' pattern,83.2098
+DK1 (SOEB25),solar,main case,58.0944
+DK1 (SOEB25),solar,keeps producing at negative prices,51.9164
+DK1 (SOEB25),solar,capture rate 1 point lower each year,54.3415
+DK1 (SOEB25),solar,only the last 12 months' pattern,57.9174
+DK1 (SOEB25),onshore,main case,63.3959
+DK1 (SOEB25),onshore,keeps producing at negative prices,60.2113
+DK1 (SOEB25),onshore,capture rate 1 point lower each year,59.6433
+DK1 (SOEB25),onshore,only the last 12 months' pattern,67.0273

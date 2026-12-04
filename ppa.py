@@ -20,13 +20,14 @@ RATE = 1.035 * (1 + INFLATION) - 1  # finansministeriet's 3.5% real (noegletal, 
 ALPHA = 0.05
 N = 20_000
 SEED = 1
-# price level from public sources only, no exchange prices. dk1: energistyrelsen's outlook, soeb25 (final,
-# 26 march 2026), table 7: kr/mwh in 2025 prices, 7.46 kr/eur
+# price level: settlement prices of baseload year futures, inputs/forwards.csv. dk1 also on energistyrelsen's
+# outlook, soeb25 (final, 26 march 2026), table 7: kr/mwh in 2025 prices, 7.46 kr/eur
 SOEB25 = np.array([580, 650, 570, 480, 460, 460, 440, 440, 440, 500]) / 7.46 * (1 + INFLATION) ** (YEARS - 2025)
 SOURCES = ("price", "weather", "timing")    # what moves the income: price level, weather year, hourly pattern
 T = len(YEARS)
 LISTED = np.arange(T) < 3                   # 2027-2029, about as far as area forwards are listed
 
+forwards = pd.read_csv("inputs/forwards.csv")
 windows = pd.read_csv("results/capture_windows.csv")
 volume = pd.read_csv("results/volume_years.csv", index_col="year")
 pl = pd.read_csv("results/price_level.csv", index_col="name")["value"]
@@ -119,13 +120,9 @@ def linked(rho, seed):
     return z.argsort(axis=0).argsort(axis=0) / N
 
 
-# se3, finland and germany have no outlook like it: they follow dk1's at their average price relative to dk1 over
-# the last three 12-month periods
-base = windows.groupby("area")["baseload"].mean()
-cases = {a: SOEB25 * base[a] / base["DK1"] for a in AREAS}
-# dk1 also at the last 12 months' average price, held flat in real terms
-last = windows[(windows["area"] == "DK1") & (windows["window"] == 1)]["baseload"].iloc[0]
-cases["DK1 (last 12 months)"] = last * (1 + INFLATION) ** (YEARS - 2026)
+cases = {a: forwards[forwards["area"] == a].set_index("year")["price"].reindex(YEARS).ffill().to_numpy()
+         for a in AREAS}
+cases["DK1 (SOEB25)"] = SOEB25
 variants = {"keeps producing at negative prices": dict(stop=False),
             "capture rate 1 point lower each year": dict(trend=True),
             "only the last 12 months' pattern": dict(latest=True)}
