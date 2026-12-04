@@ -29,7 +29,7 @@ Prices are in euros of each year (nominal).
 
 - **Contract:** 10 years, 2027 to 2036. The baseload volume is the park's average output.
 - **Size:** a park that produces 100 GWh in an average weather year, the same in every area.
-- **After the last futures:** where the EPADs stop, SE3 and Finland keep their last EPAD. DK1 follows the German curve with its 2029 spread, since DK1 and German prices move together (correlation 0.93-0.96 in 2024-2026). The forward prices are updated by hand.
+- **After the last futures:** where the EPADs stop, SE3 and Finland keep their last EPAD. DK1 follows the German curve with its 2029 spread, since DK1 and German prices move together (correlation 0.93-0.96 in 2024-2026).
 - **Energistyrelsen's outlook** is in 2025 prices, so 2% inflation a year is added.
 - **Price changes:** the DK1 estimate is used in all four areas.
 - **Each year** draws one of the three 12-month patterns and one of the 35 weather years, separately.
