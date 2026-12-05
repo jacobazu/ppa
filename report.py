@@ -21,7 +21,7 @@ HOW = {"none": "Do nothing", "expected output": "Sell all", "best amount": "Best
 AXIS = {"none": "Do<br>nothing", "expected output": "Sell all<br>ahead", "best amount": "Best<br>amount",
         "best amount 2027-2029": "Best amount,<br>2027-2029", "ppa": "PPA"}
 SOURCE = {"price": ("Price level", "#9a3412"), "weather": ("Weather", "#0f766e"), "timing": ("Timing", "#a8a29e")}
-FONT = "IBM Plex Sans, Segoe UI, Helvetica Neue, Arial, sans-serif"
+FONT = "system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
 PLOTLY_JS = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"
 
 prices = pd.read_csv("results/ppa_prices.csv")
@@ -240,25 +240,25 @@ html = f"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PPA pricing in four areas</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="{PLOTLY_JS}"></script>
 <style>
-  body {{ margin: 0; background: #faf6f1; color: {INK}; font: 16px/1.65 {FONT}; }}
-  header {{ background: #fff; border-bottom: 1px solid #efe6dc; padding: 10px 20px; display: flex; flex-wrap: wrap;
-           gap: 8px 20px; font-size: 14px; }}
-  header a {{ color: {GREY}; }}
+  body {{ margin: 0; background: #ffffff; color: {INK}; font: 16px/1.65 {FONT}; }}
+  header {{ border-bottom: 1px solid #e7e5e4; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 8px 22px;
+           font-size: 14px; }}
+  header a {{ color: {GREY}; text-decoration: none; }}
+  header a:hover {{ color: {INK}; }}
   main {{ max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }}
-  h1 {{ font-size: 28px; line-height: 1.25; margin: 8px 0 4px; }}
-  h2 {{ font-size: 20px; margin: 40px 0 6px; }}
+  h1 {{ font-size: 28px; font-weight: 600; line-height: 1.25; margin: 8px 0 4px; }}
+  h2 {{ font-size: 20px; font-weight: 600; margin: 44px 0 6px; }}
   .by {{ color: {GREY}; font-size: 14px; margin-bottom: 20px; }}
-  .card {{ background: #fff; border: 1px solid #efe6dc; border-radius: 14px; padding: 12px 14px; margin: 12px 0; }}
+  .card {{ margin: 14px 0 26px; }}
   .scroll {{ overflow-x: auto; }}
   table {{ border-collapse: collapse; width: 100%; font-size: 14px; }}
-  th, td {{ text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid {GRID}; white-space: nowrap; }}
+  th, td {{ text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid #e7e5e4; white-space: nowrap; }}
   th {{ color: {GREY}; font-weight: 500; font-size: 13px; }}
   .n {{ text-align: right; font-variant-numeric: tabular-nums; }}
   .note {{ color: {GREY}; font-size: 14px; margin: 6px 0 2px; }}
-  a {{ color: #c2410c; }}
+  a {{ color: #9a5b06; text-underline-offset: 2px; }}
   ul {{ padding-left: 20px; }}
   li {{ margin-bottom: 4px; }}
 </style>
