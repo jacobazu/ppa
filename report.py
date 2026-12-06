@@ -31,6 +31,7 @@ risk = pd.read_csv("results/ppa_risk.csv")
 hedge = pd.read_csv("results/ppa_hedge.csv")
 split = pd.read_csv("results/ppa_hedge_split.csv")
 checks = pd.read_csv("results/ppa_hedge_checks.csv")
+cost = pd.read_csv("results/ppa_hedge_cost.csv")
 sens = pd.read_csv("results/ppa_sensitivity.csv")
 sample = pd.read_csv("results/ppa_dk1_sample.csv")
 yearly = pd.read_csv("results/capture_yearly.csv")
@@ -187,6 +188,28 @@ fig.update_yaxes(range=[0, 1.15 * max(h("DK1", t, "none") for t in TECH)])
 fig.update_yaxes(title_text="million €", row=1, col=1)
 ahead_chart = chart(fig, 400, top=36)  # room for the two titles
 
+# selling ahead below the expected price, dk1: the bad case as the discount grows
+SOLD = {"expected output": "#a8a29e", "best amount": "#9a3412", "best amount 2027-2029": "#0f766e",
+        "best amount rolled": "#c2410c"}
+fig = make_subplots(rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.05,
+                    subplot_titles=[TECH["onshore"], TECH["solar"]])
+for i, t in enumerate(["onshore", "solar"], start=1):
+    for k, color in SOLD.items():
+        c = cost[(cost["case"] == "DK1") & (cost["tech"] == t) & (cost["hedge"] == k)]
+        fig.add_trace(go.Scatter(x=c["discount"], y=c["shortfall"], name=HOW[k], legendgroup=k, showlegend=i == 1,
+                                 mode="lines", line=dict(color=color, width=2.5),
+                                 hovertemplate=f"{HOW[k]}: %{{y:.1f}} million €<extra></extra>"), row=1, col=i)
+    fig.add_hline(y=h("DK1", t, "none"), line=dict(color=GREY, dash="dot"), row=1, col=i)
+fig.update_xaxes(title_text="forward below the expected price (discount), €/MWh")
+fig.update_yaxes(title_text="million €", rangemode="tozero", row=1, col=1)
+cost_chart = chart(fig, 380, top=36)
+
+
+def ce(case, tech, how, col="break_even"):
+    r = cost[(cost["case"] == case) & (cost["tech"] == tech) & (cost["hedge"] == how) & (cost["discount"] == 2)]
+    return r[col].iloc[0]
+
+
 # tables
 price_table = table(["", "Price level", "Baseload", "Solar", "Onshore wind"], [
     [NAME[c], f"{inputs[inputs['case'] == c]['price_level'].iloc[0]:.1f}", f"{p(c, 'onshore', 'baseload_price'):.1f}",
@@ -217,6 +240,9 @@ ahead_table = table(["", "Technology", *HOW.values(), "Best amount sold"], [
     [NAME[a], TECH[t], *[f"{h(a, t, k):.1f}" for k in HOW],
      f"{h(a, t, 'best amount', 'mw'):.1f} of {h(a, t, 'none', 'output_mw'):.1f} MW"]
     for a in AREAS for t in TECH if ((hedge["case"] == a) & (hedge["tech"] == t)).any()], left=2)
+cost_table = table(["", "Technology", *[HOW[k] for k in SOLD]], [
+    [NAME[a], TECH[t], *[f"{ce(a, t, k):.0f}" if ce(a, t, k) == ce(a, t, k) else "over 60" for k in SOLD]]
+    for a in AREAS for t in TECH if ((cost["case"] == a) & (cost["tech"] == t)).any()], left=2)
 volume_table = table(["", "Technology", "Year-to-year spread", "P90 year", "Worst of 35"], [
     [NAME[a], TECH[t], f"{volume.loc[f'{a}_{t}', 'std']:.1%}", f"{volume.loc[f'{a}_{t}', 'p90']:.0%}",
      f"{volume.loc[f'{a}_{t}', 'worst']:.0%}"] for t in ["onshore", "solar"] for a in AREAS], left=2)
@@ -420,6 +446,16 @@ lower in windy years (correlation {link['rho']:.2f} over {link['years']:.0f} yea
 the best amount still cuts the wind farm's bad-case loss by {link['cut']:.0%}
 {'either way' if round(100 * link['cut']) == round(100 * cut_best) else f"(against {cut_best:.0%} without it)"}, so
 the result {"doesn't" if abs(link['cut'] - cut_best) < 0.05 else 'partly does'} depend on picking them independently.</p>
+<p>All of this assumes the park sells ahead at the price the market expects, so it costs nothing on average. A buyer
+may ask for a lower price than that. For the DK1 wind farm selling the best amount for all ten years, each €/MWh
+below the expected price costs {ce('DK1', 'onshore', 'best amount', 'cost') / 2:.1f} million € on average, and the bad
+case gets worse by about the same. Selling ahead stops beating doing nothing in a bad case once the discount reaches
+{ce('DK1', 'onshore', 'best amount'):.0f} €/MWh, about {ce('DK1', 'onshore', 'best amount') / level['DK1']:.0%} of
+the price level. Below that it gives up some average income for a better bad case.</p>
+<div class="card">{cost_chart}<p class="note">DK1. How far the park's income falls below doing nothing's average in a
+bad ten years (1 in 20), million € in today's money, for each discount. Dotted: doing nothing.</p></div>
+<div class="card">{cost_table}<p class="note">Discount in €/MWh at which selling ahead stops beating doing
+nothing in a bad ten years.</p></div>
 
 <h2>How much the weather matters</h2>
 <div class="card">{volume_table}<p class="note">Production in each of 35 weather years, 1991-2025, as a share of an

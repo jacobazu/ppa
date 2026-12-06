@@ -152,7 +152,7 @@ resid = pd.Series(y.iloc[1:].to_numpy() - X @ np.linalg.lstsq(X, y.iloc[1:].to_n
 rho = {t: np.corrcoef(resid, volume.loc[resid.index, f"DK1_{t}"])[0, 1] for t in TECH}
 other = draws(SEED + 1)
 
-inputs, prices, risks, hedges, splits, sens, sample, checks = [], [], [], [], [], [], {}, []
+inputs, prices, risks, hedges, splits, sens, sample, checks, costs = [], [], [], [], [], [], {}, [], []
 for case, level in cases.items():
     area = case.split()[0]
     pat = windows[windows["area"] == area].sort_values("window")
@@ -192,6 +192,18 @@ for case, level in cases.items():
                            "std": x.std(), "cut": 1 - x.std() / sd0})
             part = shapley({s: v[c] for s, v in var.items()})
             splits.append({"case": case, "tech": t, "hedge": c, **{s: part[s] / x.var() for s in SOURCES}})
+        # a forward below the expected price: each €/mwh below costs the mw sold times the hours, in the years sold.
+        # shortfall: how far a bad case falls below doing nothing's average; break-even: the discount where
+        # selling ahead stops doing better than nothing in a bad case
+        _, h, _, _, _ = simulate(level, pat, area, t)
+        unit = {c: mw[c] * pv(h * (LISTED if c == "best amount 2027-2029" else 1)) / 1e6 for c in mw}
+        short = {c: lambda d, c=c: full["none"].mean() - np.quantile(full[c] - d * unit[c], ALPHA) for c in mw}
+        for c in mw:
+            grid = np.arange(0, 60.01, 0.5)
+            gap = np.array([short[c](d) for d in grid]) - risk(full["none"])["var"]
+            even = np.interp(0, gap, grid) if gap[-1] > 0 else np.nan
+            costs += [{"case": case, "tech": t, "hedge": c, "discount": d, "shortfall": short[c](d),
+                       "cost": d * unit[c].mean(), "break_even": even} for d in range(0, 41, 2)]
         # checks: another seed, and for dk1 windy years linked with low prices
         alt, _, _ = incomes(level, pat, area, t, pap, d=other)
         checks += [{"case": case, "tech": t, "check": "other seed", "hedge": c, "bad": risk(x)["var"],
@@ -211,7 +223,7 @@ Path("results").mkdir(exist_ok=True)
 pd.DataFrame([{"case": c, "year": y, "price": x} for c, lv in cases.items() for y, x in zip(YEARS, lv)]).round(2).to_csv(
     "results/ppa_levels.csv", index=False)
 for name, rows in [("inputs", inputs), ("prices", prices), ("risk", risks), ("hedge", hedges),
-                   ("hedge_split", splits), ("hedge_checks", checks), ("sensitivity", sens)]:
+                   ("hedge_split", splits), ("hedge_checks", checks), ("hedge_cost", costs), ("sensitivity", sens)]:
     pd.DataFrame(rows).round(4).to_csv(f"results/ppa_{name}.csv", index=False)
 pd.DataFrame(sample).round(3).to_csv("results/ppa_dk1_sample.csv", index=False)
 print(pd.DataFrame(prices).round(2).to_string(index=False))
@@ -224,3 +236,4 @@ print("largest change in a cut with another seed, points:",
       round(100 * (ck[ck["check"] == "other seed"]["cut"] - ck[ck["check"] == "other seed"]["cut_main"]).abs().max(), 2))
 print(ck[ck["check"] == "linked"][["tech", "hedge", "rho", "cut", "cut_main", "mw"]].round(3).to_string(index=False))
 print(pd.DataFrame(splits).query("case == 'DK1'").round(3).to_string(index=False))
+print(pd.DataFrame(costs).query("discount == 0").pivot_table(index=["case", "tech"], columns="hedge", values="break_even", sort=False).round(1).to_string())
