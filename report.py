@@ -190,8 +190,8 @@ ahead_chart = chart(fig, 400, top=36)  # room for the two titles
 
 # selling ahead below the expected price, dk1: the bad case as the discount grows
 SOLD = {"expected output": "#a8a29e", "best amount": "#9a3412", "best amount 2027-2029": "#0f766e",
-        "best amount rolled": "#c2410c"}
-fig = make_subplots(rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.05,
+        "best amount rolled": "#1d4ed8"}
+fig = make_subplots(rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.08,
                     subplot_titles=[TECH["onshore"], TECH["solar"]])
 for i, t in enumerate(["onshore", "solar"], start=1):
     for k, color in SOLD.items():
