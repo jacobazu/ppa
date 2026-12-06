@@ -261,6 +261,49 @@ alt = {t: p("DK1 (SOEB25)", t) for t in TECH}
 level = {c: inputs[inputs["case"] == c]["price_level"].iloc[0] for c in inputs["case"].unique()}
 nordic = levels[levels["case"].isin(["SE3", "FI"])]["price"]
 neg_share = {a: win(a, 1, "negative_hours") for a in AREAS}
+# sources: a small number in the text, the list at the end, numbered in the order they first come up
+SOURCES = {
+    "soeb25": "Energistyrelsen (2026). <i>Samfundsøkonomiske beregningsforudsætninger for energipriser og "
+              "emissioner 2025</i> (SØB25), table 7.",
+    "euronext": f"Euronext. Nordic power futures, system price and EPADs, settlement prices on {fwd_date}.",
+    "eex": f"EEX. German power futures, settlement prices on {fwd_date}.",
+    "hirth": "Hirth, L. (2013). The market value of variable renewables. <i>Energy Economics</i>, 38.",
+    "entsoe": '<a href="https://transparency.entsoe.eu">ENTSO-E Transparency Platform</a>: day-ahead prices and '
+              "production.",
+    "eds": '<a href="https://www.energidataservice.dk">Energi Data Service</a> (Energinet): DK1 prices 2000-2018.',
+    "lucia": "Lucia, J. J. and Schwartz, E. S. (2002). Electricity prices and power derivatives: evidence from the "
+             "Nordic Power Exchange. <i>Review of Derivatives Research</i>.",
+    "chatzi": "Chatziandreou, K. and Karbach, S. (2026). Pricing and semi-static hedging of green pay-as-produced power "
+              'purchase agreements. <a href="https://arxiv.org/abs/2607.27814">arXiv:2607.27814</a>.',
+    "ederington": "Ederington, L. H. (1979). The hedging performance of the new futures markets. "
+                  "<i>Journal of Finance</i>.",
+    "shapley": "Shapley, L. S. (1953). A value for n-person games. In <i>Contributions to the Theory of Games II</i>.",
+    "era5": "Hersbach, H. et al. (2020). The ERA5 global reanalysis. <i>Quarterly Journal of the Royal "
+            'Meteorological Society</i>. Through <a href="https://open-meteo.com">Open-Meteo</a>, CC BY 4.0.',
+    "staffell": "Staffell, I. and Pfenninger, S. (2016). Using bias-corrected reanalysis to simulate current and "
+                "future wind power output. <i>Energy</i>.",
+    "pexapark": 'Pexapark (April 2025). <a href="https://pexapark.com/blog/prmc-denmark-shows-widening-gap-between-'
+                'bid-prices/">PRMC Denmark shows widening gap between bid prices</a>.',
+    "qorbanian": "Qorbanian, R., Löhndorf, N. and Wozabal, D. (2024). Valuation of power purchase agreements for "
+                 'corporate renewable energy procurement. <a href="https://arxiv.org/abs/2403.08846">'
+                 "arXiv:2403.08846</a>.",
+    "fm": "Finansministeriet (2026). <i>Nøgletal</i>, February 2026.",
+}
+order = []
+
+
+def ref(*keys):
+    for k in keys:
+        if k not in order:
+            order.append(k)
+    links = ",".join(f'<a href="#r{order.index(k) + 1}">{order.index(k) + 1}</a>' for k in keys)
+    return f"<sup>{links}</sup>"
+
+
+def ref_list():
+    return "\n".join(f'<li id="r{i}">{SOURCES[k]}</li>' for i, k in enumerate(order, 1))
+
+
 html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -288,6 +331,9 @@ html = f"""<!doctype html>
   a {{ color: #9a5b06; text-underline-offset: 2px; }}
   ul {{ padding-left: 20px; }}
   li {{ margin-bottom: 4px; }}
+  sup {{ font-size: 11px; line-height: 0; }}
+  sup a {{ text-decoration: none; }}
+  .refs {{ color: {GREY}; font-size: 14px; }}
 </style>
 </head>
 <body>
@@ -321,13 +367,13 @@ baseload price. Price level: the yearly level shown below, averaged over the sam
 A baseload contract would be {p('DK1', 'onshore', 'baseload_price'):.0f}. The gap is what the park's timing costs:
 it produces when everyone like it produces, and those hours are cheap. Solar loses more than wind everywhere except
 Finland, where years of fast wind building have made wind the cheap kind of power.</p>
-<p>The price level matters a lot. With Energistyrelsen's official outlook instead of the forward prices, DK1's
+<p>The price level matters a lot. With Energistyrelsen's official outlook{ref('soeb25')} instead of the forward prices, DK1's
 fair prices would be {alt['onshore']:.0f} €/MWh for wind and {alt['solar']:.0f} €/MWh for solar.</p>
 
 <h2>The price level: forward prices</h2>
 <div class="card">{level_chart}<p class="note">€/MWh, nominal. Settlement prices of baseload year futures on
-{fwd_date}. DK1, SE3 and Finland: Euronext's Nordic system price plus the area's EPAD (the price difference to the
-system price). Germany: EEX. Dashed: Energistyrelsen's outlook for DK1.</p></div>
+{fwd_date}. DK1, SE3 and Finland: Euronext's Nordic system price plus the area's EPAD{ref('euronext')} (the price difference to the
+system price). Germany: EEX{ref('eex')}. Dashed: Energistyrelsen's outlook for DK1.</p></div>
 <p>A PPA is priced on what power will be worth over the ten years of the contract. Forward prices are the market's
 answer: the price at which power for a later year can be sold today. DK1 trades at {lv('DK1', 2027):.0f} €/MWh for
 2027 and falls to {lv('DK1', 2036):.0f} by 2036. Germany follows almost the same path. SE3 and Finland sit at
@@ -346,8 +392,8 @@ both.</p>
 {100 * inputs[(inputs['case'] == 'DK1') & (inputs['tech'] == 'solar')]['capture_rate'].iloc[0]:.0f} € for each MWh it
 sold, and a wind farm about
 {100 * inputs[(inputs['case'] == 'DK1') & (inputs['tech'] == 'onshore')]['capture_rate'].iloc[0]:.0f} €. That share is
-the capture rate. The average counts every hour the same, but a park only sells in the hours it produces.</p>
-<div class="card"><b>An average day in DK1, the last 12 months</b>{day_chart}</div>
+the capture rate{ref('hirth')}. The average counts every hour the same, but a park only sells in the hours it produces.</p>
+<div class="card"><b>An average day in DK1, the last 12 months</b>{ref('entsoe')}{day_chart}</div>
 <p>Solar produces in the middle of the day, when every solar park in Denmark and Germany produces at once, and that is
 when power is cheapest: about {profile['price'].iloc[11:16].mean():.0f} €/MWh from 11 to 16, against
 {profile['price'].iloc[17:22].mean():.0f} in the evening. Wind blows day and night, so over the day it doesn't stand out.
@@ -373,8 +419,8 @@ when the park stops at negative prices.</p></div>
 between when a park produces and what power is worth in those hours, including the bad hours.</p>
 
 <h2>From forward price to fair price</h2>
-<div class="card">{split_table}<p class="note">€/MWh. Split as in Chatziandreou and Karbach (2026): the forward price,
-then what the production profile costs, then the covariance of price and volume across years.</p></div>
+<div class="card">{split_table}<p class="note">€/MWh. The forward price, then what the production profile costs, then the covariance of price
+and volume across years{ref('chatzi')}.</p></div>
 <p>The profile is the whole story here. The covariance part is close to zero because I draw the yearly price level and
 the weather separately, so a windy year doesn't come with lower prices in the model. Inside each year that link is
 there, through the hourly patterns. Across years it isn't, and that is one of the weaker points of the model.</p>
@@ -395,7 +441,7 @@ assumption, not an estimate.</li>
 <h2>Who carries the risk</h2>
 <div class="card">{risk_hist}<p class="note">DK1 wind farm, 20,000 simulated 10-year paths.</p></div>
 <p>Without a PPA the park's income spreads widely. Prices can stay high or low for years: the yearly DK1 price moves by
-about {pl['sigma']:.0%} a year and a high or low year tends to be followed by another (AR(1) on 26 years of prices,
+about {pl['sigma']:.0%} a year and a high or low year tends to be followed by another (AR(1){ref('lucia')} on 26 years of prices{ref('eds', 'entsoe')},
 phi {pl['phi']:.2f}). A pay-as-produced PPA moves almost all of that to the buyer. The park is left with the weather.
 A baseload PPA sits in between: the park has promised a fixed amount every hour, so when it produces less it has to buy
 the rest, and that tends to happen when prices are high.</p>
@@ -414,11 +460,11 @@ set now. How much of the risk does that take away, and how close does it get to 
 the weather (a calm or dark year produces less) and the timing (parks like it all produce in the same hours, and those
 hours pay less). Selling a fixed amount ahead only helps with the first.</p>
 <div class="card">{ahead_chart}<p class="note">DK1. A bad ten years: one that only happens 1 time in 20. The bars show
-how far below normal the park's income falls then, in million € in today's money, split by cause. Selling ahead is at
+how far below normal the park's income falls then, in million € in today's money, split by cause{ref('shapley')}. Selling ahead is at
 the forward price, which the model takes as the expected price, so on average it costs nothing.</p></div>
 <p>In a bad ten years the DK1 wind farm earns {h('DK1', 'onshore', 'none'):.1f} million € less than normal. Selling
 all the power it expects to produce ahead brings that to {h('DK1', 'onshore', 'expected output'):.1f} million €.
-Selling less does better: the best amount is {mw['onshore']:.1f} MW, out of an average output of
+Selling less does better: the best amount{ref('ederington')} is {mw['onshore']:.1f} MW, out of an average output of
 {out['onshore']:.1f} MW, and it brings the loss to {h('DK1', 'onshore', 'best amount'):.1f} million €. A PPA brings
 it to {h('DK1', 'onshore', 'ppa'):.1f} million €.</p>
 <p>Why less than all of it: wind produces when prices are low, so it sells at only {capture['onshore']:.0%} of the
@@ -463,12 +509,12 @@ bad ten years (1 in 20), million € in today's money, for each discount. Dotted
 <h2>How much the weather matters</h2>
 <div class="card">{volume_table}<p class="note">Production in each of 35 weather years, 1991-2025, as a share of an
 average year. P90: a year so poor that 9 in 10 years are better.</p></div>
-<p>Wind output moves by 7-10% from one year to the next, solar by about 4%. Wind is computed from hourly ERA5 wind at
-100 m through a Vestas V126 power curve at a few sites per area, solar from yearly radiation. The last years have been
+<p>Wind output moves by 7-10% from one year to the next, solar by about 4%. Wind is computed from hourly ERA5 wind{ref('era5')} at
+100 m through a Vestas V126 power curve{ref('staffell')} at a few sites per area, solar from yearly radiation. The last years have been
 sunnier than the 35-year average, so part of the solar spread is a trend rather than chance.</p>
 
 <h2>Compared with the market</h2>
-<p>Pexapark reported 10-year pay-as-produced prices in DK1 of 31-55 €/MWh for solar and 33-65 €/MWh for wind in April
+<p>Pexapark reported{ref('pexapark')} 10-year pay-as-produced prices in DK1 of 31-55 €/MWh for solar and 33-65 €/MWh for wind in April
 2025. On the forward prices DK1 wind lands at {dk['onshore']:.0f}, {where(dk['onshore'], 33, 65)} its range, and solar
 at {dk['solar']:.0f}, {where(dk['solar'], 31, 55)} its range. Real buyers take a risk premium and charge for balancing,
 which I don't. And my profiles are for the whole fleet; a new park with bigger turbines produces more evenly and would
@@ -486,12 +532,13 @@ where hydro drives prices.</li>
 
 <h2>Method and sources</h2>
 <p>20,000 simulated 10-year paths with the same random draws in every area. Each year draws an hourly pattern, a
-weather year and a yearly price level around the expected path. Fair prices are present values at 5.6% nominal (Finansministeriet's
-3.5% real plus 2% inflation). The full list of assumptions and their sources is in the
+weather year and a yearly price level around the expected path. Fair prices{ref('qorbanian')} are present values at
+5.6% nominal (3.5% real{ref('fm')} plus 2% inflation). The full list of assumptions and their sources is in the
 <a href="https://github.com/jacobazu/ppa#assumptions">README</a>, the method on <a href="method.pdf">one page</a>.</p>
-<p class="note">Data: ENTSO-E (prices and production), Energi Data Service (DK1 prices 2000-2018), Open-Meteo / ERA5
-(weather, CC BY 4.0), Euronext and EEX (forward prices), Energistyrelsen (SØB25, KF25), Finansministeriet (discount rate).
-Not trading advice.</p>
+<ol class="refs">
+{ref_list()}
+</ol>
+<p class="note">Not trading advice.</p>
 </main>
 </body>
 </html>
