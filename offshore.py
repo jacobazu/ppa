@@ -45,7 +45,7 @@ def get(lat, lon, start, end, what):
     for _ in range(80):
         try:
             r = requests.get("https://archive-api.open-meteo.com/v1/archive", params=params, timeout=300)
-        except requests.ConnectionError:
+        except (requests.ConnectionError, requests.Timeout):  # open-meteo is sometimes slow
             time.sleep(60)
             continue
         if r.status_code == 429:  # free use is limited per minute, hour and day
