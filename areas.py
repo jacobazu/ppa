@@ -14,4 +14,4 @@ AREAS = {
            "wind": [(54.40, 9.40), (52.90, 7.90), (52.60, 13.60)],
            "solar": [(48.60, 11.60), (52.30, 13.60), (48.70, 9.20)]},
 }
-TECH = {"solar": "Solar", "onshore": "Wind Onshore"}
+TECH = {"solar": "Solar", "onshore": "Wind Onshore", "offshore": "Wind Offshore"}

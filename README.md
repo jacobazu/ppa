@@ -1,6 +1,6 @@
 # PPA pricing in four areas
 
-What is a fair fixed price for a 10-year PPA with a solar park or an onshore wind farm, and how much risk does each side carry? A case study of DK1, SE3, Finland and Germany, in Python.
+What is a fair fixed price for a 10-year PPA with a solar park, an onshore wind farm or an offshore wind farm, and how much risk does each side carry? A case study of DK1, SE3, Finland and Germany, in Python.
 
 Case study: [jacobazu.github.io/ppa](https://jacobazu.github.io/ppa/)
 
@@ -20,7 +20,7 @@ Prices are in euros of each year (nominal).
 | Price level | exchange settlement prices of baseload year futures, 16 Oct 2026, in `inputs/forwards.csv`. DK1, SE3 and Finland: the Nordic system price plus the area's EPAD. DK1 is also run with Energistyrelsen's outlook | [Euronext](https://live.euronext.com/en/products/commodities/power-derivatives/contracts-list), [EEX](https://www.eex.com/en/market-data/market-data-hub); Energistyrelsen, SØB25, table 7 |
 | Price changes | the yearly average price follows an AR(1) in logs, estimated on DK1's yearly prices 2000 to 2025 | [Energi Data Service](https://www.energidataservice.dk), ENTSO-E |
 | Hourly patterns | prices and production in the last three 12-month periods | ENTSO-E |
-| Weather | 35 weather years, 1991 to 2025. Wind through a Vestas V126-3.45 MW power curve | [Open-Meteo](https://open-meteo.com) (ERA5); [Open Energy Database](https://openenergyplatform.org) via windpowerlib |
+| Weather | 35 weather years, 1991 to 2025. Onshore wind through a Vestas V126-3.45 MW power curve, offshore wind (DK1 and Germany, at sea sites) through a Vestas V164-8.0 MW curve, with no losses between turbines | [Open-Meteo](https://open-meteo.com) (ERA5); [Open Energy Database](https://openenergyplatform.org) via windpowerlib |
 | Fair price | the production-weighted expected price, split into the forward price, the profile of the park, and the covariance of price and volume | [Qorbanian et al.](https://arxiv.org/abs/2403.08846); [Chatziandreou and Karbach (2026)](https://ideas.repec.org/p/arx/papers/2607.27814.html) |
 | Selling ahead | a fixed amount sold every hour at the expected price level, so it costs nothing on average. Six cases: none, the expected output, the amount that cuts the spread most, the same for 2027 to 2029 only, the same, selling the year three ahead each year, and a PPA that pays for what is produced. The risk left is split into price level, weather and timing (Shapley values). Also tried with the forward up to 40 €/MWh below the expected price, to find the discount where selling ahead stops beating doing nothing in a bad case | Ederington (1979); Shapley (1953) |
 | Discount rate | 5.6% a year: 3.5% real plus 2% inflation | Finansministeriet, nøgletal, February 2026; ECB's inflation target |

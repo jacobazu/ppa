@@ -11,10 +11,11 @@ from plotly.subplots import make_subplots
 from areas import AREAS
 
 INK, GREY, LINE, GRID = "#1f2328", "#6b7280", "#e5ddd3", "#f1ebe4"
-SOLAR, WIND = "#f59e0b", "#0ea5e9"
+SOLAR, WIND, OFFSHORE = "#f59e0b", "#0ea5e9", "#1e3a8a"
 AREA_COLOR = {"DK1": "#c2410c", "SE3": "#0ea5e9", "FI": "#16a34a", "DE": "#6b7280"}
 NAME = {"DK1": "DK1", "SE3": "SE3", "FI": "Finland", "DE": "Germany", "DK1 (SOEB25)": "DK1, Energistyrelsen's outlook"}
-TECH = {"solar": "Solar", "onshore": "Onshore wind"}
+TECH = {"solar": "Solar", "onshore": "Onshore wind", "offshore": "Offshore wind"}
+PANELS = ["onshore", "offshore", "solar"]  # dk1 charts
 # selling ahead: the six choices, and what causes the risk that is left
 HOW = {"none": "Do nothing", "expected output": "Sell all", "best amount": "Best amount",
        "best amount 2027-2029": "2027-2029 only", "best amount rolled": "3 years ahead, every year", "ppa": "PPA"}
@@ -46,10 +47,10 @@ fwd_date = pd.read_csv("inputs/forwards.csv")["trade_date"].iloc[0]
 cases = list(prices["case"].unique())
 
 
-def chart(fig, height=340, top=10):
+def chart(fig, height=340, top=10, legend=-0.18):
     fig.update_layout(height=height, margin=dict(l=10, r=10, t=top, b=10), font=dict(family=FONT, color=GREY, size=12),
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", hovermode="x unified",
-                      legend=dict(orientation="h", x=0, y=-0.18, font=dict(color=INK)))
+                      legend=dict(orientation="h", x=0, y=legend, font=dict(color=INK)))
     fig.update_xaxes(showgrid=False, linecolor=LINE)
     fig.update_yaxes(gridcolor=GRID, zerolinecolor=LINE)
     return fig.to_html(full_html=False, include_plotlyjs=False, config=dict(displayModeBar=False, responsive=True))
@@ -99,7 +100,7 @@ def part(case, tech, how, source):
 
 # charts
 fig = go.Figure()
-for t, color in [("solar", SOLAR), ("onshore", WIND)]:
+for t, color in [("solar", SOLAR), ("onshore", WIND), ("offshore", OFFSHORE)]:
     fig.add_trace(go.Bar(x=[NAME[c] for c in cases], y=[p(c, t) for c in cases], name=f"{TECH[t]}, pay-as-produced",
                          marker=dict(color=color, cornerradius=4)))
 fig.add_trace(go.Scatter(x=[NAME[c] for c in cases], y=[p(c, "onshore", "baseload_price") for c in cases],
@@ -124,6 +125,9 @@ fig.add_trace(go.Scatter(x=profile["hour"], y=profile["solar"], name="Solar outp
 fig.add_trace(go.Scatter(x=profile["hour"], y=profile["onshore"], name="Onshore wind output", yaxis="y2",
                          mode="lines", line=dict(color=WIND, width=2.5, shape="spline", dash="dot"),
                          hovertemplate="%{y:.0f} MW"))
+fig.add_trace(go.Scatter(x=profile["hour"], y=profile["offshore"], name="Offshore wind output", yaxis="y2",
+                         mode="lines", line=dict(color=OFFSHORE, width=2.5, shape="spline", dash="dash"),
+                         hovertemplate="%{y:.0f} MW"))
 fig.add_trace(go.Scatter(x=profile["hour"], y=profile["price"], name="Price", mode="lines",
                          line=dict(color=INK, width=3, shape="spline"), hovertemplate="%{y:.0f} €/MWh"))
 fig.update_layout(yaxis=dict(ticksuffix=" €", rangemode="tozero"),
@@ -133,7 +137,7 @@ fig.update_xaxes(tickvals=list(range(0, 24, 3)), ticktext=[f"{x:02d}:00" for x i
 day_chart = chart(fig, 320)
 
 fig = go.Figure()
-for t, color in [("solar", SOLAR), ("onshore", WIND)]:
+for t, color in [("solar", SOLAR), ("onshore", WIND), ("offshore", OFFSHORE)]:
     b = bins[bins["tech"] == t]
     fig.add_trace(go.Scatter(x=[f"{100 * a:.0f}-{z:.0%}" for a, z in zip(b["output_from"], b["output_to"])], y=b["price"],
                              name=TECH[t], mode="lines+markers", line=dict(color=color, width=3),
@@ -167,14 +171,14 @@ for c, color, name in [("merchant", "#9ca3af", "No PPA"), ("pay-as-produced", WI
     fig.add_trace(go.Histogram(x=sample[f"onshore_{c}"], name=name, marker=dict(color=color), opacity=0.6,
                                nbinsx=80, histnorm="probability"))
 fig.update_layout(barmode="overlay", hovermode=False)
-fig.update_xaxes(title_text="What the wind farm earns over 10 years, million €, present value")
+fig.update_xaxes(title_text="What the onshore wind farm earns over 10 years, million €, present value")
 fig.update_yaxes(showticklabels=False)
 risk_hist = chart(fig, 340)
 
 # selling ahead, dk1: how bad a bad case is for each choice, split by what causes it
-fig = make_subplots(rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.05,
-                    subplot_titles=[TECH["onshore"], TECH["solar"]])
-for i, t in enumerate(["onshore", "solar"], start=1):
+fig = make_subplots(rows=1, cols=3, shared_yaxes=True, horizontal_spacing=0.03,
+                    subplot_titles=[TECH[t] for t in PANELS])
+for i, t in enumerate(PANELS, start=1):
     for s, (name, color) in SOURCE.items():
         fig.add_trace(go.Bar(x=[AXIS[k] for k in HOW], y=[h("DK1", t, k) * part("DK1", t, k, s) for k in HOW],
                              name=name, legendgroup=s, showlegend=i == 1,
@@ -186,21 +190,21 @@ for i, t in enumerate(["onshore", "solar"], start=1):
 fig.update_layout(barmode="stack")
 fig.update_yaxes(range=[0, 1.15 * max(h("DK1", t, "none") for t in TECH)])
 fig.update_yaxes(title_text="million €", row=1, col=1)
-ahead_chart = chart(fig, 400, top=36)  # room for the two titles
+ahead_chart = chart(fig, 440, top=36, legend=-0.4)  # room for the titles and the turned labels
 
 # selling ahead below the expected price, dk1: the bad case as the discount grows
 SOLD = {"expected output": "#a8a29e", "best amount": "#9a3412", "best amount 2027-2029": "#0f766e",
         "best amount rolled": "#1d4ed8"}
-fig = make_subplots(rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.08,
-                    subplot_titles=[TECH["onshore"], TECH["solar"]])
-for i, t in enumerate(["onshore", "solar"], start=1):
+fig = make_subplots(rows=1, cols=3, shared_yaxes=True, horizontal_spacing=0.06,
+                    subplot_titles=[TECH[t] for t in PANELS])
+for i, t in enumerate(PANELS, start=1):
     for k, color in SOLD.items():
         c = cost[(cost["case"] == "DK1") & (cost["tech"] == t) & (cost["hedge"] == k)]
         fig.add_trace(go.Scatter(x=c["discount"], y=c["shortfall"], name=HOW[k], legendgroup=k, showlegend=i == 1,
                                  mode="lines", line=dict(color=color, width=2.5),
                                  hovertemplate=f"{HOW[k]}: %{{y:.1f}} million €<extra></extra>"), row=1, col=i)
     fig.add_hline(y=h("DK1", t, "none"), line=dict(color=GREY, dash="dot"), row=1, col=i)
-fig.update_xaxes(title_text="forward below the expected price (discount), €/MWh")
+fig.update_xaxes(title_text="discount, €/MWh")
 fig.update_yaxes(title_text="million €", rangemode="tozero", row=1, col=1)
 cost_chart = chart(fig, 380, top=36)
 
@@ -211,15 +215,21 @@ def ce(case, tech, how, col="break_even"):
 
 
 # tables
-price_table = table(["", "Price level", "Baseload", "Solar", "Onshore wind"], [
+def pp(c, t):
+    return f"{p(c, t):.1f} ({p(c, t, 'pap_share'):.0%})" if p(c, t) == p(c, t) else "-"
+
+
+def pc(x, f=".0%"):
+    return f"{x:{f}}" if x == x else "-"
+
+
+price_table = table(["", "Price level", "Baseload", "Solar", "Onshore wind", "Offshore wind"], [
     [NAME[c], f"{inputs[inputs['case'] == c]['price_level'].iloc[0]:.1f}", f"{p(c, 'onshore', 'baseload_price'):.1f}",
-     f"{p(c, 'solar'):.1f} ({p(c, 'solar', 'pap_share'):.0%})",
-     f"{p(c, 'onshore'):.1f} ({p(c, 'onshore', 'pap_share'):.0%})"] for c in cases])
-window_table = table(["", "Negative hours", "Solar", "Onshore wind", "Solar output at negative prices",
-                      "Wind output at negative prices"], [
-    [NAME[a], f"{win(a, 1, 'negative_hours'):.1%}", f"{win(a, 1, 'solar_rate_stop'):.0%}",
-     f"{win(a, 1, 'onshore_rate_stop'):.0%}", f"{win(a, 1, 'solar_lost'):.0%}", f"{win(a, 1, 'onshore_lost'):.0%}"]
-    for a in AREAS])
+     pp(c, "solar"), pp(c, "onshore"), pp(c, "offshore")] for c in cases])
+window_table = table(["", "Negative hours", "Solar", "Onshore wind", "Offshore wind", "Output at negative prices: solar",
+                      "onshore", "offshore"], [
+    [NAME[a], f"{win(a, 1, 'negative_hours'):.1%}", *[pc(win(a, 1, f"{t}_rate_stop")) for t in TECH],
+     *[pc(win(a, 1, f"{t}_lost")) for t in TECH]] for a in AREAS])
 split_table = table(["", "Technology", "Forward", "Profile", "Covariance", "Fair price"], [
     [NAME[r.case], TECH[r.tech], f"{r.level_part:.1f}", f"{r.profile_part:.1f}", f"{r.covariance_part:.1f}",
      f"{r.pap_price:.1f}"] for r in prices.itertuples() if r.case in AREAS], left=2)
@@ -242,7 +252,7 @@ ahead_table = table(["", "Technology", *HOW.values(), "Best amount sold"], [
     for a in AREAS for t in TECH if ((hedge["case"] == a) & (hedge["tech"] == t)).any()], left=2)
 volume_table = table(["", "Technology", "Year-to-year spread", "P90 year", "Worst of 35"], [
     [NAME[a], TECH[t], f"{volume.loc[f'{a}_{t}', 'std']:.1%}", f"{volume.loc[f'{a}_{t}', 'p90']:.0%}",
-     f"{volume.loc[f'{a}_{t}', 'worst']:.0%}"] for t in ["onshore", "solar"] for a in AREAS], left=2)
+     f"{volume.loc[f'{a}_{t}', 'worst']:.0%}"] for t in PANELS for a in AREAS if f"{a}_{t}" in volume.index], left=2)
 
 dk = {t: p("DK1", t) for t in TECH}
 mw = {t: h("DK1", t, "best amount", "mw") for t in TECH}
@@ -288,6 +298,9 @@ SOURCES = {
                  'corporate renewable energy procurement. <a href="https://arxiv.org/abs/2403.08846">'
                  "arXiv:2403.08846</a>.",
     "fm": "Finansministeriet (2026). <i>Nøgletal</i>, February 2026.",
+    "ens_offshore": 'Energistyrelsen (2025). <a href="https://ens.dk/en/press/danish-energy-agency-opens-tenders-three-'
+                    'new-danish-offshore-wind-farms">Danish Energy Agency opens tenders for three new Danish offshore '
+                    "wind farms</a>.",
 }
 order = []
 
@@ -349,7 +362,8 @@ buyer at a fixed price for ten years or more, so it has a known income to borrow
 company or a utility, gets power at a known price.</p>
 <p>I wanted to know what a fair fixed price is, and what each side is really taking on. The setup:</p>
 <ul>
-<li>A solar park and an onshore wind farm, each producing 100 GWh in an average year. That is roughly 29 MW of wind or
+<li>A solar park, an onshore wind farm and, in DK1 and Germany, an offshore wind farm, each producing 100 GWh in an
+average year. That is roughly 29 MW of wind or
 69 MW of solar in Denmark.</li>
 <li>A 10-year contract, 2027 to 2036, priced in four bidding zones: DK1 (western Denmark), SE3 (Stockholm), Finland and
 Germany.</li>
@@ -367,6 +381,10 @@ baseload price. Price level: the yearly level shown below, averaged over the sam
 A baseload contract would be {p('DK1', 'onshore', 'baseload_price'):.0f}. The gap is what the park's timing costs:
 it produces when everyone like it produces, and those hours are cheap. Solar loses more than wind everywhere except
 Finland, where years of fast wind building have made wind the cheap kind of power.</p>
+<p>Offshore wind gets {dk['offshore']:.0f} €/MWh in DK1 and {p('DE', 'offshore'):.0f} in Germany. It produces more
+evenly than the onshore fleet, so less of its output falls in the cheapest hours. New Danish offshore farms get their
+fixed price from the state instead, through a two-sided contract for difference{ref('ens_offshore')}. The offshore
+column shows what the same output would be worth in a PPA.</p>
 <p>The price level matters a lot. With Energistyrelsen's official outlook{ref('soeb25')} instead of the forward prices, DK1's
 fair prices would be {alt['onshore']:.0f} €/MWh for wind and {alt['solar']:.0f} €/MWh for solar.</p>
 
@@ -404,6 +422,7 @@ hours when output was 0-10%, 10-20% and so on of the year's highest hour. The do
 it falls as more of the same is built:</p>
 <div class="card"><b>Solar</b>{cap_charts['solar']}</div>
 <div class="card"><b>Onshore wind</b>{cap_charts['onshore']}</div>
+<div class="card"><b>Offshore wind</b>{cap_charts['offshore']}</div>
 <p>The capture rate is the price a park actually got, weighted by when it produced, as a share of the average price. It
 falls as more of the same technology is built, because all of it produces in the same hours. DK1 solar went from
 {cap('DK1', 2019, 'solar_rate'):.0%} in 2019 to {cap('DK1', 2025, 'solar_rate'):.0%} in 2025, and German solar to
@@ -439,7 +458,7 @@ assumption, not an estimate.</li>
 </ul>
 
 <h2>Who carries the risk</h2>
-<div class="card">{risk_hist}<p class="note">DK1 wind farm, 20,000 simulated 10-year paths.</p></div>
+<div class="card">{risk_hist}<p class="note">DK1 onshore wind farm, 20,000 simulated 10-year paths.</p></div>
 <p>Without a PPA the park's income spreads widely. Prices can stay high or low for years: the yearly DK1 price moves by
 about {pl['sigma']:.0%} a year and a high or low year tends to be followed by another (AR(1){ref('lucia')} on 26 years of prices{ref('eds', 'entsoe')},
 phi {pl['phi']:.2f}). A pay-as-produced PPA moves almost all of that to the buyer. The park is left with the weather.
@@ -462,7 +481,7 @@ hours pay less). Selling a fixed amount ahead only helps with the first.</p>
 <div class="card">{ahead_chart}<p class="note">DK1. A bad ten years: one that only happens 1 time in 20. The bars show
 how far below normal the park's income falls then, in million € in today's money, split by cause{ref('shapley')}. Selling ahead is at
 the forward price, which the model takes as the expected price, so on average it costs nothing.</p></div>
-<p>In a bad ten years the DK1 wind farm earns {h('DK1', 'onshore', 'none'):.1f} million € less than normal. Selling
+<p>In a bad ten years the DK1 onshore wind farm earns {h('DK1', 'onshore', 'none'):.1f} million € less than normal. Selling
 all the power it expects to produce ahead brings that to {h('DK1', 'onshore', 'expected output'):.1f} million €.
 Selling less does better: the best amount{ref('ederington')} is {mw['onshore']:.1f} MW, out of an average output of
 {out['onshore']:.1f} MW, and it brings the loss to {h('DK1', 'onshore', 'best amount'):.1f} million €. A PPA brings
@@ -470,7 +489,10 @@ it to {h('DK1', 'onshore', 'ppa'):.1f} million €.</p>
 <p>Why less than all of it: wind produces when prices are low, so it sells at only {capture['onshore']:.0%} of the
 average price (its capture rate). When prices rise, its income rises like {mw['onshore'] / out['onshore']:.0%} of its
 output, not all of it. Selling all of it ahead overdoes it: then the park loses when prices rise. Solar is the same:
-the best amount is {mw['solar']:.1f} MW out of {out['solar']:.1f}.</p>
+the best amount is {mw['solar']:.1f} MW out of {out['solar']:.1f}. Offshore wind sells at
+{capture['offshore']:.0%} of the average price, so its best amount is closer to its output, {mw['offshore']:.1f} MW out of
+{out['offshore']:.1f}, and it takes the loss from {h('DK1', 'offshore', 'none'):.1f} to
+{h('DK1', 'offshore', 'best amount'):.1f} million €.</p>
 <p>What is left after selling the best amount is {'mostly' if left > 0.5 else 'partly'} weather and timing
 ({left:.0%} of it for wind), which a fixed amount every hour can't fix. A PPA also removes the timing risk, because the
 buyer takes the power whenever it comes. What a PPA leaves a wind farm is mainly {ppa_left}.</p>
@@ -498,7 +520,7 @@ average output times its capture rate, {rule['mw']:.1f} MW for the wind farm, kn
 to {rule['link_mw']:.1f} MW, and the simple amount does a little worse: {rule['link']:.1f} million € against
 {rule['link_best']:.1f}.</p>
 <p>All of this assumes the park sells ahead at the price the market expects, so it costs nothing on average. A buyer
-may ask for a lower price than that. For the DK1 wind farm selling the best amount for all ten years, each €/MWh
+may ask for a lower price than that. For the DK1 onshore wind farm selling the best amount for all ten years, each €/MWh
 below the expected price costs {ce('DK1', 'onshore', 'best amount', 'cost') / 2:.1f} million € on average, and the bad
 case gets worse by about the same. Selling ahead stops beating doing nothing in a bad case once the discount reaches
 {ce('DK1', 'onshore', 'best amount'):.0f} €/MWh, about {ce('DK1', 'onshore', 'best amount') / level['DK1']:.0%} of
@@ -512,6 +534,9 @@ average year. P90: a year so poor that 9 in 10 years are better.</p></div>
 <p>Wind output moves by 7-10% from one year to the next, solar by about 4%. Wind is computed from hourly ERA5 wind{ref('era5')} at
 100 m through a Vestas V126 power curve{ref('staffell')} at a few sites per area, solar from yearly radiation. The last years have been
 sunnier than the 35-year average, so part of the solar spread is a trend rather than chance.</p>
+<p>Offshore wind, from wind at sea through a Vestas V164 power curve, moves by about
+{volume.loc['DK1_offshore', 'std']:.1%} a year in DK1. That rests on one assumption: the farm has no losses between
+turbines, so it runs at full power more often than a real one does, which makes the spread smaller.</p>
 
 <h2>Compared with the market</h2>
 <p>Pexapark reported{ref('pexapark')} 10-year pay-as-produced prices in DK1 of 31-55 €/MWh for solar and 33-65 €/MWh for wind in April
