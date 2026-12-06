@@ -113,10 +113,12 @@ def incomes(level, pat, area, t, pap, mw=None, **kw):
     if mw is None:
         mw = {"expected output": flat, "best amount": -np.cov(m, f)[0, 1] / f.var(ddof=1),
               "best amount 2027-2029": -np.cov(m, f3)[0, 1] / f3.var(ddof=1),
-              "best amount rolled": -np.cov(m, fr)[0, 1] / fr.var(ddof=1)}
+              "best amount rolled": -np.cov(m, fr)[0, 1] / fr.var(ddof=1),
+              "capture rate rule": flat * pat[f"{t}_rate_stop"].mean()}  # known on day one, not fitted
     out = {"none": m, "expected output": m + mw["expected output"] * f, "best amount": m + mw["best amount"] * f,
            "best amount 2027-2029": m + mw["best amount 2027-2029"] * f3,
-           "best amount rolled": m + mw["best amount rolled"] * fr, "ppa": pv(pap * mwh)}
+           "best amount rolled": m + mw["best amount rolled"] * fr,
+           "capture rate rule": m + mw["capture rate rule"] * f, "ppa": pv(pap * mwh)}
     return {c: x / 1e6 for c, x in out.items()}, mw, flat
 
 

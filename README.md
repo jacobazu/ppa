@@ -43,7 +43,7 @@ Prices are in euros of each year (nominal).
 - Energistyrelsen expects a DK1 price of about 67 €/MWh on average over 2027 to 2036, in 2025 prices (SØB25). The model is also run with that path.
 - With Energistyrelsen's full-load hours for new parks in Denmark, 3,500 for onshore wind and about 1,450 for ground-mounted solar (KF25, tables 4.6 and 4.7), 100 GWh a year is about 29 MW of wind or 69 MW of solar.
 - Pexapark reported 10-year pay-as-produced PPA prices in DK1 of 31 to 55 €/MWh for solar and 33 to 65 €/MWh for onshore wind ([April 2025](https://pexapark.com/blog/prmc-denmark-shows-widening-gap-between-bid-prices/)). Those include the buyer's risk premium, mine don't.
-- In DK1, windy years have had lower prices than the year before suggested: correlation -0.52 over 2001 to 2025 (`inputs/dk1_yearly.csv` and the weather years). The model picks weather and price level independently. With the link built in, selling the best amount ahead takes away as much risk as before.
+- In DK1, windy years have had lower prices than the year before suggested: correlation -0.52 over 2001 to 2025 (`inputs/dk1_yearly.csv` and the weather years). The model picks weather and price level independently. With the link built in, selling the best amount ahead takes away as much risk as before. Selling the average output times the capture rate, known on day one, does as well as the best amount, and a little worse with the link.
 
 ## Not included
 

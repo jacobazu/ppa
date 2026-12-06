@@ -254,6 +254,9 @@ lk = checks[(checks["check"] == "linked") & (checks["tech"] == "onshore")].set_i
 link = {"rho": lk.loc["best amount", "rho"], "years": lk.loc["best amount", "years"],
         "cut": 1 - lk.loc["best amount", "bad"] / lk.loc["none", "bad"]}
 cut_best = 1 - h("DK1", "onshore", "best amount") / h("DK1", "onshore", "none")
+rule = {"mw": h("DK1", "onshore", "capture rate rule", "mw"), "bad": h("DK1", "onshore", "capture rate rule"),
+        "link": lk.loc["capture rate rule", "bad"], "link_best": lk.loc["best amount", "bad"],
+        "link_mw": lk.loc["best amount", "mw"]}
 alt = {t: p("DK1 (SOEB25)", t) for t in TECH}
 level = {c: inputs[inputs["case"] == c]["price_level"].iloc[0] for c in inputs["case"].unique()}
 nordic = levels[levels["case"].isin(["SE3", "FI"])]["price"]
@@ -443,6 +446,11 @@ lower in windy years (correlation {link['rho']:.2f} over {link['years']:.0f} yea
 the best amount still cuts the wind farm's bad-case loss by {link['cut']:.0%}
 {'either way' if round(100 * link['cut']) == round(100 * cut_best) else f"(against {cut_best:.0%} without it)"}, so
 the result {"doesn't" if abs(link['cut'] - cut_best) < 0.05 else 'partly does'} depend on picking them independently.</p>
+<p>The best amount comes from the same simulated paths it is tested on. A park can work it out without them: its
+average output times its capture rate, {rule['mw']:.1f} MW for the wind farm, known on the first day. That gives
+{f"the same {rule['bad']:.1f}" if round(rule['bad'], 1) == round(h('DK1', 'onshore', 'best amount'), 1) else f"{rule['bad']:.1f} against {h('DK1', 'onshore', 'best amount'):.1f}"} million €. With windy years tied to low prices the best amount falls
+to {rule['link_mw']:.1f} MW, and the simple amount does a little worse: {rule['link']:.1f} million € against
+{rule['link_best']:.1f}.</p>
 <p>All of this assumes the park sells ahead at the price the market expects, so it costs nothing on average. A buyer
 may ask for a lower price than that. For the DK1 wind farm selling the best amount for all ten years, each €/MWh
 below the expected price costs {ce('DK1', 'onshore', 'best amount', 'cost') / 2:.1f} million € on average, and the bad
