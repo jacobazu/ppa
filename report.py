@@ -240,9 +240,6 @@ ahead_table = table(["", "Technology", *HOW.values(), "Best amount sold"], [
     [NAME[a], TECH[t], *[f"{h(a, t, k):.1f}" for k in HOW],
      f"{h(a, t, 'best amount', 'mw'):.1f} of {h(a, t, 'none', 'output_mw'):.1f} MW"]
     for a in AREAS for t in TECH if ((hedge["case"] == a) & (hedge["tech"] == t)).any()], left=2)
-cost_table = table(["", "Technology", *[HOW[k] for k in SOLD]], [
-    [NAME[a], TECH[t], *[f"{ce(a, t, k):.0f}" if ce(a, t, k) == ce(a, t, k) else "over 60" for k in SOLD]]
-    for a in AREAS for t in TECH if ((cost["case"] == a) & (cost["tech"] == t)).any()], left=2)
 volume_table = table(["", "Technology", "Year-to-year spread", "P90 year", "Worst of 35"], [
     [NAME[a], TECH[t], f"{volume.loc[f'{a}_{t}', 'std']:.1%}", f"{volume.loc[f'{a}_{t}', 'p90']:.0%}",
      f"{volume.loc[f'{a}_{t}', 'worst']:.0%}"] for t in ["onshore", "solar"] for a in AREAS], left=2)
@@ -454,8 +451,6 @@ case gets worse by about the same. Selling ahead stops beating doing nothing in 
 the price level. Below that it gives up some average income for a better bad case.</p>
 <div class="card">{cost_chart}<p class="note">DK1. How far the park's income falls below doing nothing's average in a
 bad ten years (1 in 20), million € in today's money, for each discount. Dotted: doing nothing.</p></div>
-<div class="card">{cost_table}<p class="note">Discount in €/MWh at which selling ahead stops beating doing
-nothing in a bad ten years.</p></div>
 
 <h2>How much the weather matters</h2>
 <div class="card">{volume_table}<p class="note">Production in each of 35 weather years, 1991-2025, as a share of an
