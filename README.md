@@ -22,7 +22,7 @@ Prices are in euros of each year (nominal).
 | Hourly patterns | prices and production in the last three 12-month periods | ENTSO-E |
 | Weather | 35 weather years, 1991 to 2025. Wind through a Vestas V126-3.45 MW power curve | [Open-Meteo](https://open-meteo.com) (ERA5); [Open Energy Database](https://openenergyplatform.org) via windpowerlib |
 | Fair price | the production-weighted expected price, split into the forward price, the profile of the park, and the covariance of price and volume | [Qorbanian et al.](https://arxiv.org/abs/2403.08846); [Chatziandreou and Karbach (2026)](https://ideas.repec.org/p/arx/papers/2607.27814.html) |
-| Selling ahead | a fixed amount sold every hour at the expected price level, so it costs nothing on average. Five cases: none, the expected output, the amount that cuts the spread most, the same for 2027 to 2029 only, and a PPA that pays for what is produced. The risk left is split into price level, weather and timing (Shapley values) | Ederington (1979); Shapley (1953) |
+| Selling ahead | a fixed amount sold every hour at the expected price level, so it costs nothing on average. Six cases: none, the expected output, the amount that cuts the spread most, the same for 2027 to 2029 only, the same, selling the year three ahead each year, and a PPA that pays for what is produced. The risk left is split into price level, weather and timing (Shapley values) | Ederington (1979); Shapley (1953) |
 | Discount rate | 5.6% a year: 3.5% real plus 2% inflation | Finansministeriet, nøgletal, February 2026; ECB's inflation target |
 
 ### My choices
@@ -36,7 +36,7 @@ Prices are in euros of each year (nominal).
 - **Negative prices:** the park stops when the price is below zero, and the buyer doesn't pay for those hours.
 - **No risk premium:** both sides get the same expected value.
 - **Risk:** the 1 in 20 worst outcome over the 10 years, and the average below it.
-- **Selling ahead:** area forwards are listed about three years out, so 2027 to 2029 is the realistic case. All ten years shows the most it could do.
+- **Selling ahead:** area forwards are listed about three years out, so 2027 to 2029 is what can be sold today. Selling the year three ahead each year gets close to selling all ten years at once. Price jumps fade within a few years in the AR(1) (phi 0.62), so little is left after three.
 
 ## Checks against other sources
 

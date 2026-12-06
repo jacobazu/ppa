@@ -26,6 +26,7 @@ SOEB25 = np.array([580, 650, 570, 480, 460, 460, 440, 440, 440, 500]) / 7.46 * (
 SOURCES = ("price", "weather", "timing")    # what moves the income: price level, weather year, hourly pattern
 T = len(YEARS)
 LISTED = np.arange(T) < 3                   # 2027-2029, about as far as area forwards are listed
+AHEAD = 3                                   # rolled: each year the year three ahead is sold, at the price expected then
 
 forwards = pd.read_csv("inputs/forwards.csv")
 windows = pd.read_csv("results/capture_windows.csv")
@@ -87,6 +88,19 @@ def simulate(level, pat, area, t, stop=True, trend=False, latest=False, on=SOURC
     return price, h, mwh, price * r * mwh, VOLUME / 8760 * kept.mean()
 
 
+def rolled(level, price):
+    # the price each year is sold at when the year three ahead is sold every year: 2027-2029 at today's expected
+    # level, a later year at its level expected three years before, from the ar(1) path so far
+    phi, s2 = pl["phi"], pl["sigma"] ** 2
+    c = s2 * np.cumsum(phi ** (2 * np.arange(T)))     # variance of u in each year
+    u = np.log(price / level) + c / 2
+    sold = np.broadcast_to(level, (N, T)).copy()
+    for j in range(AHEAD, T):
+        i = j - AHEAD
+        sold[:, j] = level[j] * np.exp(phi ** AHEAD * u[:, i] - phi ** (2 * AHEAD) * c[i] / 2)  # mean is level[j]
+    return sold
+
+
 def incomes(level, pat, area, t, pap, mw=None, **kw):
     # the park's 10-year income, present value, million €, for each way of selling ahead. selling 1 mw baseload at
     # the expected level pays level - price in every hour, so it costs nothing on average. mw: the amounts sold,
@@ -95,11 +109,14 @@ def incomes(level, pat, area, t, pap, mw=None, **kw):
     m = pv(merchant)
     ahead = (level - price) * h
     f, f3 = pv(ahead), pv(ahead * LISTED)
+    fr = pv((rolled(level, price) - price) * h) if "price" in kw.get("on", SOURCES) else np.zeros(N)
     if mw is None:
         mw = {"expected output": flat, "best amount": -np.cov(m, f)[0, 1] / f.var(ddof=1),
-              "best amount 2027-2029": -np.cov(m, f3)[0, 1] / f3.var(ddof=1)}
+              "best amount 2027-2029": -np.cov(m, f3)[0, 1] / f3.var(ddof=1),
+              "best amount rolled": -np.cov(m, fr)[0, 1] / fr.var(ddof=1)}
     out = {"none": m, "expected output": m + mw["expected output"] * f, "best amount": m + mw["best amount"] * f,
-           "best amount 2027-2029": m + mw["best amount 2027-2029"] * f3, "ppa": pv(pap * mwh)}
+           "best amount 2027-2029": m + mw["best amount 2027-2029"] * f3,
+           "best amount rolled": m + mw["best amount rolled"] * fr, "ppa": pv(pap * mwh)}
     return {c: x / 1e6 for c, x in out.items()}, mw, flat
 
 

@@ -15,11 +15,12 @@ SOLAR, WIND = "#f59e0b", "#0ea5e9"
 AREA_COLOR = {"DK1": "#c2410c", "SE3": "#0ea5e9", "FI": "#16a34a", "DE": "#6b7280"}
 NAME = {"DK1": "DK1", "SE3": "SE3", "FI": "Finland", "DE": "Germany", "DK1 (SOEB25)": "DK1, Energistyrelsen's outlook"}
 TECH = {"solar": "Solar", "onshore": "Onshore wind"}
-# selling ahead: the five choices, and what causes the risk that is left
+# selling ahead: the six choices, and what causes the risk that is left
 HOW = {"none": "Do nothing", "expected output": "Sell all", "best amount": "Best amount",
-       "best amount 2027-2029": "2027-2029 only", "ppa": "PPA"}
+       "best amount 2027-2029": "2027-2029 only", "best amount rolled": "3 years ahead, every year", "ppa": "PPA"}
 AXIS = {"none": "Do<br>nothing", "expected output": "Sell all<br>ahead", "best amount": "Best<br>amount",
-        "best amount 2027-2029": "Best amount,<br>2027-2029", "ppa": "PPA"}
+        "best amount 2027-2029": "Best amount,<br>2027-2029", "best amount rolled": "3 years ahead,<br>every year",
+        "ppa": "PPA"}
 SOURCE = {"price": ("Price level", "#9a3412"), "weather": ("Weather", "#0f766e"), "timing": ("Timing", "#a8a29e")}
 FONT = "system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
 PLOTLY_JS = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"
@@ -406,6 +407,12 @@ offered about three years out. Selling the best amount for 2027-2029 only brings
 {h('DK1', 'onshore', 'best amount 2027-2029'):.1f} million €, from {h('DK1', 'onshore', 'none'):.1f}. On paper,
 selling ahead does almost what a PPA does. With what can actually be sold, it takes away
 {1 - h('DK1', 'onshore', 'best amount 2027-2029') / h('DK1', 'onshore', 'none'):.0%} of the loss.</p>
+<p>A new year is offered each year, so the park can keep selling the year three ahead, at that year's expected
+price. With the best amount ({h('DK1', 'onshore', 'best amount rolled', 'mw'):.1f} MW) the wind farm's loss falls to
+{h('DK1', 'onshore', 'best amount rolled'):.1f} million €, close to the {h('DK1', 'onshore', 'best amount'):.1f} from
+selling all ten years at once. This rests on one assumption: a jump in the price level fades
+{1 - pl['phi']:.0%} a year, as in DK1's prices since {pl['first_year']:.0f}, so little of it is left three years on. If high or low prices lasted longer,
+selling three years ahead would do less.</p>
 <div class="card">{ahead_table}<p class="note">How much less than normal the park earns in a bad ten years (1 in 20),
 million € in today's money. Last column: MW sold ahead, out of the park's average output.</p></div>
 <p>A check: the model picks the weather and the price level independently each year, but in DK1 prices have been
