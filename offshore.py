@@ -113,7 +113,7 @@ for area, sites in SITES.items():
         w = pd.concat([pd.DataFrame({"time": pd.to_datetime(j["time"]), "wind": j["wind_speed_100m"]}) for j in parts])
         v = w["wind"].to_numpy(dtype=float)
         power.append(pd.Series(np.where(v > 25, 0, np.interp(v, SPEED, POWER, left=0, right=1)),
-                               index=w["time"]).groupby(w["time"].dt.year).mean())
+                               index=w["time"]).groupby(w["time"].dt.year.to_numpy()).mean())
     y = pd.concat(power, axis=1).mean(axis=1)
     c = f"{area}_offshore"
     volume[c] = (y / y.mean()).round(4)
