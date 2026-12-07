@@ -254,6 +254,12 @@ volume_table = table(["", "Technology", "Year-to-year spread", "P90 year", "Wors
     [NAME[a], TECH[t], f"{volume.loc[f'{a}_{t}', 'std']:.1%}", f"{volume.loc[f'{a}_{t}', 'p90']:.0%}",
      f"{volume.loc[f'{a}_{t}', 'worst']:.0%}"] for t in PANELS for a in AREAS if f"{a}_{t}" in volume.index], left=2)
 
+def spread(t):
+    # the year-to-year spread across the four areas, from volume_summary.csv
+    x = volume.loc[[f"{a}_{t}" for a in AREAS if f"{a}_{t}" in volume.index], "std"]
+    return f"{100 * x.min():.1f}-{100 * x.max():.1f}%"
+
+
 dk = {t: p("DK1", t) for t in TECH}
 mw = {t: h("DK1", t, "best amount", "mw") for t in TECH}
 out = {t: h("DK1", t, "none", "output_mw") for t in TECH}
@@ -540,7 +546,8 @@ bad ten years (1 in 20), million € in today's money, for each discount. Dotted
 <h2>How much the weather matters</h2>
 <div class="card">{volume_table}<p class="note">Production in each of 35 weather years, 1991-2025, as a share of an
 average year. P90: a year so poor that 9 in 10 years are better.{how('weather')}</p></div>
-<p>Wind output{how('weather')} moves by 7-10% from one year to the next, solar by about 4%. Wind is computed from hourly ERA5 wind{ref('era5')} at
+<p>Onshore wind output{how('weather')} moves by {spread('onshore')} from one year to the next, solar by
+{spread('solar')}. Wind is computed from hourly ERA5 wind{ref('era5')} at
 100 m through a Vestas V126 power curve{ref('staffell')} at a few sites per area, solar from yearly radiation. The last years have been
 sunnier than the 35-year average, so part of the solar spread is a trend rather than chance.</p>
 <p>Offshore wind, from wind at sea through a Vestas V164 power curve, moves by about
