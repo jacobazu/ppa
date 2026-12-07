@@ -2,7 +2,7 @@
 
 What is a fair fixed price for a 10-year PPA with a solar park, an onshore wind farm or an offshore wind farm, and how much risk does each side carry? A case study of DK1, SE3, Finland and Germany, in Python.
 
-Case study: [jacobazu.github.io/ppa](https://jacobazu.github.io/ppa/)
+Case study: [jacobq.dk/ppa](https://jacobq.dk/ppa/)
 
 Methods: [one page (PDF)](notes/method.pdf)
 
