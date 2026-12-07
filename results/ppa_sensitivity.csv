@@ -7,6 +7,10 @@ DK1,onshore,main case,73.4816
 DK1,onshore,keeps producing at negative prices,69.7903
 DK1,onshore,capture rate 1 point lower each year,69.5083
 DK1,onshore,only the last 12 months' pattern,77.6946
+DK1,offshore,main case,79.9996
+DK1,offshore,keeps producing at negative prices,78.7536
+DK1,offshore,capture rate 1 point lower each year,76.0262
+DK1,offshore,only the last 12 months' pattern,81.04
 SE3,solar,main case,37.0708
 SE3,solar,keeps producing at negative prices,32.8607
 SE3,solar,capture rate 1 point lower each year,34.409
@@ -31,6 +35,10 @@ DE,onshore,main case,83.1068
 DE,onshore,keeps producing at negative prices,76.7466
 DE,onshore,capture rate 1 point lower each year,79.0541
 DE,onshore,only the last 12 months' pattern,83.2098
+DE,offshore,main case,89.3046
+DE,offshore,keeps producing at negative prices,84.7
+DE,offshore,capture rate 1 point lower each year,85.2517
+DE,offshore,only the last 12 months' pattern,88.4391
 DK1 (SOEB25),solar,main case,58.0944
 DK1 (SOEB25),solar,keeps producing at negative prices,51.9164
 DK1 (SOEB25),solar,capture rate 1 point lower each year,54.3415
@@ -39,3 +47,7 @@ DK1 (SOEB25),onshore,main case,63.3959
 DK1 (SOEB25),onshore,keeps producing at negative prices,60.2113
 DK1 (SOEB25),onshore,capture rate 1 point lower each year,59.6433
 DK1 (SOEB25),onshore,only the last 12 months' pattern,67.0273
+DK1 (SOEB25),offshore,main case,69.0168
+DK1 (SOEB25),offshore,keeps producing at negative prices,67.9419
+DK1 (SOEB25),offshore,capture rate 1 point lower each year,65.2641
+DK1 (SOEB25),offshore,only the last 12 months' pattern,69.9141

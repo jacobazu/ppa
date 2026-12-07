@@ -209,6 +209,111 @@ DK1,onshore,capture rate rule,34,22.9506,20.1836,31.1917
 DK1,onshore,capture rate rule,36,24.1377,21.3709,31.1917
 DK1,onshore,capture rate rule,38,25.3246,22.5582,31.1917
 DK1,onshore,capture rate rule,40,26.5114,23.7455,31.1917
+DK1,offshore,expected output,0,3.5395,0.0,27.5332
+DK1,offshore,expected output,2,5.0209,1.4811,27.5332
+DK1,offshore,expected output,4,6.5024,2.9622,27.5332
+DK1,offshore,expected output,6,7.9838,4.4433,27.5332
+DK1,offshore,expected output,8,9.4652,5.9243,27.5332
+DK1,offshore,expected output,10,10.9467,7.4054,27.5332
+DK1,offshore,expected output,12,12.4281,8.8865,27.5332
+DK1,offshore,expected output,14,13.9095,10.3676,27.5332
+DK1,offshore,expected output,16,15.3909,11.8487,27.5332
+DK1,offshore,expected output,18,16.8724,13.3298,27.5332
+DK1,offshore,expected output,20,18.3538,14.8109,27.5332
+DK1,offshore,expected output,22,19.8352,16.292,27.5332
+DK1,offshore,expected output,24,21.3167,17.773,27.5332
+DK1,offshore,expected output,26,22.7981,19.2541,27.5332
+DK1,offshore,expected output,28,24.279,20.7352,27.5332
+DK1,offshore,expected output,30,25.7603,22.2163,27.5332
+DK1,offshore,expected output,32,27.2413,23.6974,27.5332
+DK1,offshore,expected output,34,28.7221,25.1785,27.5332
+DK1,offshore,expected output,36,30.2033,26.6596,27.5332
+DK1,offshore,expected output,38,31.6845,28.1406,27.5332
+DK1,offshore,expected output,40,33.1667,29.6217,27.5332
+DK1,offshore,best amount,0,1.1371,0.0,34.0938
+DK1,offshore,best amount,2,2.4741,1.3371,34.0938
+DK1,offshore,best amount,4,3.8111,2.6741,34.0938
+DK1,offshore,best amount,6,5.1477,4.0112,34.0938
+DK1,offshore,best amount,8,6.4845,5.3482,34.0938
+DK1,offshore,best amount,10,7.822,6.6853,34.0938
+DK1,offshore,best amount,12,9.1595,8.0224,34.0938
+DK1,offshore,best amount,14,10.497,9.3594,34.0938
+DK1,offshore,best amount,16,11.8345,10.6965,34.0938
+DK1,offshore,best amount,18,13.1719,12.0335,34.0938
+DK1,offshore,best amount,20,14.5094,13.3706,34.0938
+DK1,offshore,best amount,22,15.8468,14.7077,34.0938
+DK1,offshore,best amount,24,17.1839,16.0447,34.0938
+DK1,offshore,best amount,26,18.5205,17.3818,34.0938
+DK1,offshore,best amount,28,19.858,18.7188,34.0938
+DK1,offshore,best amount,30,21.1956,20.0559,34.0938
+DK1,offshore,best amount,32,22.5331,21.3929,34.0938
+DK1,offshore,best amount,34,23.8706,22.73,34.0938
+DK1,offshore,best amount,36,25.2078,24.0671,34.0938
+DK1,offshore,best amount,38,26.5447,25.4041,34.0938
+DK1,offshore,best amount,40,27.8816,26.7412,34.0938
+DK1,offshore,best amount 2027-2029,0,14.7742,0.0,29.5296
+DK1,offshore,best amount 2027-2029,2,15.3948,0.62,29.5296
+DK1,offshore,best amount 2027-2029,4,16.0154,1.24,29.5296
+DK1,offshore,best amount 2027-2029,6,16.6359,1.8599,29.5296
+DK1,offshore,best amount 2027-2029,8,17.2565,2.4799,29.5296
+DK1,offshore,best amount 2027-2029,10,17.8769,3.0999,29.5296
+DK1,offshore,best amount 2027-2029,12,18.4972,3.7199,29.5296
+DK1,offshore,best amount 2027-2029,14,19.1178,4.3399,29.5296
+DK1,offshore,best amount 2027-2029,16,19.7383,4.9598,29.5296
+DK1,offshore,best amount 2027-2029,18,20.3589,5.5798,29.5296
+DK1,offshore,best amount 2027-2029,20,20.979,6.1998,29.5296
+DK1,offshore,best amount 2027-2029,22,21.5991,6.8198,29.5296
+DK1,offshore,best amount 2027-2029,24,22.2191,7.4398,29.5296
+DK1,offshore,best amount 2027-2029,26,22.8391,8.0597,29.5296
+DK1,offshore,best amount 2027-2029,28,23.4591,8.6797,29.5296
+DK1,offshore,best amount 2027-2029,30,24.0791,9.2997,29.5296
+DK1,offshore,best amount 2027-2029,32,24.6992,9.9197,29.5296
+DK1,offshore,best amount 2027-2029,34,25.3192,10.5397,29.5296
+DK1,offshore,best amount 2027-2029,36,25.9392,11.1597,29.5296
+DK1,offshore,best amount 2027-2029,38,26.5592,11.7796,29.5296
+DK1,offshore,best amount 2027-2029,40,27.1792,12.3996,29.5296
+DK1,offshore,best amount rolled,0,2.0381,0.0,28.4328
+DK1,offshore,best amount rolled,2,3.5779,1.5401,28.4328
+DK1,offshore,best amount rolled,4,5.1177,3.0803,28.4328
+DK1,offshore,best amount rolled,6,6.6579,4.6204,28.4328
+DK1,offshore,best amount rolled,8,8.1976,6.1606,28.4328
+DK1,offshore,best amount rolled,10,9.7372,7.7007,28.4328
+DK1,offshore,best amount rolled,12,11.277,9.2408,28.4328
+DK1,offshore,best amount rolled,14,12.8168,10.781,28.4328
+DK1,offshore,best amount rolled,16,14.3569,12.3211,28.4328
+DK1,offshore,best amount rolled,18,15.8967,13.8613,28.4328
+DK1,offshore,best amount rolled,20,17.4376,15.4014,28.4328
+DK1,offshore,best amount rolled,22,18.9789,16.9416,28.4328
+DK1,offshore,best amount rolled,24,20.5193,18.4817,28.4328
+DK1,offshore,best amount rolled,26,22.0609,20.0218,28.4328
+DK1,offshore,best amount rolled,28,23.6002,21.562,28.4328
+DK1,offshore,best amount rolled,30,25.1401,23.1021,28.4328
+DK1,offshore,best amount rolled,32,26.6809,24.6423,28.4328
+DK1,offshore,best amount rolled,34,28.2217,26.1824,28.4328
+DK1,offshore,best amount rolled,36,29.7629,27.7225,28.4328
+DK1,offshore,best amount rolled,38,31.3041,29.2627,28.4328
+DK1,offshore,best amount rolled,40,32.845,30.8028,28.4328
+DK1,offshore,capture rate rule,0,1.1403,0.0,34.0805
+DK1,offshore,capture rate rule,2,2.4781,1.3374,34.0805
+DK1,offshore,capture rate rule,4,3.8152,2.6748,34.0805
+DK1,offshore,capture rate rule,6,5.1528,4.0123,34.0805
+DK1,offshore,capture rate rule,8,6.4904,5.3497,34.0805
+DK1,offshore,capture rate rule,10,7.828,6.6871,34.0805
+DK1,offshore,capture rate rule,12,9.1656,8.0245,34.0805
+DK1,offshore,capture rate rule,14,10.5027,9.3619,34.0805
+DK1,offshore,capture rate rule,16,11.8404,10.6994,34.0805
+DK1,offshore,capture rate rule,18,13.1779,12.0368,34.0805
+DK1,offshore,capture rate rule,20,14.5154,13.3742,34.0805
+DK1,offshore,capture rate rule,22,15.8537,14.7116,34.0805
+DK1,offshore,capture rate rule,24,17.1913,16.0491,34.0805
+DK1,offshore,capture rate rule,26,18.5289,17.3865,34.0805
+DK1,offshore,capture rate rule,28,19.8663,18.7239,34.0805
+DK1,offshore,capture rate rule,30,21.2037,20.0613,34.0805
+DK1,offshore,capture rate rule,32,22.5417,21.3987,34.0805
+DK1,offshore,capture rate rule,34,23.8795,22.7362,34.0805
+DK1,offshore,capture rate rule,36,25.2171,24.0736,34.0805
+DK1,offshore,capture rate rule,38,26.5546,25.411,34.0805
+DK1,offshore,capture rate rule,40,27.8922,26.7484,34.0805
 SE3,solar,expected output,0,6.3111,0.0,5.7625
 SE3,solar,expected output,2,7.6665,1.3558,5.7625
 SE3,solar,expected output,4,9.0219,2.7115,5.7625
@@ -839,6 +944,111 @@ DE,onshore,capture rate rule,34,24.1248,21.7275,33.0441
 DE,onshore,capture rate rule,36,25.403,23.0056,33.0441
 DE,onshore,capture rate rule,38,26.6811,24.2836,33.0441
 DE,onshore,capture rate rule,40,27.9593,25.5617,33.0441
+DE,offshore,expected output,0,1.437,0.0,34.0082
+DE,offshore,expected output,2,2.8685,1.431,34.0082
+DE,offshore,expected output,4,4.2993,2.8619,34.0082
+DE,offshore,expected output,6,5.7302,4.2929,34.0082
+DE,offshore,expected output,8,7.1611,5.7238,34.0082
+DE,offshore,expected output,10,8.5927,7.1548,34.0082
+DE,offshore,expected output,12,10.0243,8.5858,34.0082
+DE,offshore,expected output,14,11.4552,10.0167,34.0082
+DE,offshore,expected output,16,12.8866,11.4477,34.0082
+DE,offshore,expected output,18,14.3183,12.8786,34.0082
+DE,offshore,expected output,20,15.7501,14.3096,34.0082
+DE,offshore,expected output,22,17.1814,15.7405,34.0082
+DE,offshore,expected output,24,18.6131,17.1715,34.0082
+DE,offshore,expected output,26,20.0441,18.6025,34.0082
+DE,offshore,expected output,28,21.4745,20.0334,34.0082
+DE,offshore,expected output,30,22.905,21.4644,34.0082
+DE,offshore,expected output,32,24.3355,22.8953,34.0082
+DE,offshore,expected output,34,25.7667,24.3263,34.0082
+DE,offshore,expected output,36,27.1986,25.7573,34.0082
+DE,offshore,expected output,38,28.6302,27.1882,34.0082
+DE,offshore,expected output,40,30.0603,28.6192,34.0082
+DE,offshore,best amount,0,1.2224,0.0,34.914
+DE,offshore,best amount,2,2.6285,1.4062,34.914
+DE,offshore,best amount,4,4.0346,2.8124,34.914
+DE,offshore,best amount,6,5.4408,4.2186,34.914
+DE,offshore,best amount,8,6.8469,5.6248,34.914
+DE,offshore,best amount,10,8.253,7.031,34.914
+DE,offshore,best amount,12,9.6592,8.4371,34.914
+DE,offshore,best amount,14,11.0654,9.8433,34.914
+DE,offshore,best amount,16,12.4721,11.2495,34.914
+DE,offshore,best amount,18,13.8789,12.6557,34.914
+DE,offshore,best amount,20,15.2852,14.0619,34.914
+DE,offshore,best amount,22,16.691,15.4681,34.914
+DE,offshore,best amount,24,18.0982,16.8743,34.914
+DE,offshore,best amount,26,19.5051,18.2805,34.914
+DE,offshore,best amount,28,20.9115,19.6867,34.914
+DE,offshore,best amount,30,22.3172,21.0929,34.914
+DE,offshore,best amount,32,23.7233,22.499,34.914
+DE,offshore,best amount,34,25.1299,23.9052,34.914
+DE,offshore,best amount,36,26.5363,25.3114,34.914
+DE,offshore,best amount,38,27.9426,26.7176,34.914
+DE,offshore,best amount,40,29.349,28.1238,34.914
+DE,offshore,best amount 2027-2029,0,15.7945,0.0,30.7998
+DE,offshore,best amount 2027-2029,2,16.4432,0.6483,30.7998
+DE,offshore,best amount 2027-2029,4,17.092,1.2965,30.7998
+DE,offshore,best amount 2027-2029,6,17.7406,1.9448,30.7998
+DE,offshore,best amount 2027-2029,8,18.3883,2.5931,30.7998
+DE,offshore,best amount 2027-2029,10,19.0361,3.2414,30.7998
+DE,offshore,best amount 2027-2029,12,19.6838,3.8896,30.7998
+DE,offshore,best amount 2027-2029,14,20.3316,4.5379,30.7998
+DE,offshore,best amount 2027-2029,16,20.9793,5.1862,30.7998
+DE,offshore,best amount 2027-2029,18,21.6271,5.8345,30.7998
+DE,offshore,best amount 2027-2029,20,22.2748,6.4827,30.7998
+DE,offshore,best amount 2027-2029,22,22.9226,7.131,30.7998
+DE,offshore,best amount 2027-2029,24,23.5703,7.7793,30.7998
+DE,offshore,best amount 2027-2029,26,24.2181,8.4276,30.7998
+DE,offshore,best amount 2027-2029,28,24.8658,9.0758,30.7998
+DE,offshore,best amount 2027-2029,30,25.5136,9.7241,30.7998
+DE,offshore,best amount 2027-2029,32,26.1613,10.3724,30.7998
+DE,offshore,best amount 2027-2029,34,26.809,11.0207,30.7998
+DE,offshore,best amount 2027-2029,36,27.4575,11.6689,30.7998
+DE,offshore,best amount 2027-2029,38,28.1064,12.3172,30.7998
+DE,offshore,best amount 2027-2029,40,28.7553,12.9655,30.7998
+DE,offshore,best amount rolled,0,2.1758,0.0,29.1624
+DE,offshore,best amount rolled,2,3.7941,1.618,29.1624
+DE,offshore,best amount rolled,4,5.4124,3.2359,29.1624
+DE,offshore,best amount rolled,6,7.0311,4.8539,29.1624
+DE,offshore,best amount rolled,8,8.6499,6.4719,29.1624
+DE,offshore,best amount rolled,10,10.2688,8.0898,29.1624
+DE,offshore,best amount rolled,12,11.8877,9.7078,29.1624
+DE,offshore,best amount rolled,14,13.5065,11.3257,29.1624
+DE,offshore,best amount rolled,16,15.125,12.9437,29.1624
+DE,offshore,best amount rolled,18,16.7433,14.5617,29.1624
+DE,offshore,best amount rolled,20,18.3609,16.1796,29.1624
+DE,offshore,best amount rolled,22,19.9785,17.7976,29.1624
+DE,offshore,best amount rolled,24,21.5959,19.4156,29.1624
+DE,offshore,best amount rolled,26,23.2136,21.0335,29.1624
+DE,offshore,best amount rolled,28,24.8316,22.6515,29.1624
+DE,offshore,best amount rolled,30,26.4504,24.2695,29.1624
+DE,offshore,best amount rolled,32,28.0687,25.8874,29.1624
+DE,offshore,best amount rolled,34,29.6872,27.5054,29.1624
+DE,offshore,best amount rolled,36,31.3056,29.1233,29.1624
+DE,offshore,best amount rolled,38,32.9239,30.7413,29.1624
+DE,offshore,best amount rolled,40,34.5424,32.3593,29.1624
+DE,offshore,capture rate rule,0,1.2227,0.0,34.907
+DE,offshore,capture rate rule,2,2.6301,1.4064,34.907
+DE,offshore,capture rate rule,4,4.0367,2.8128,34.907
+DE,offshore,capture rate rule,6,5.4427,4.2192,34.907
+DE,offshore,capture rate rule,8,6.849,5.6256,34.907
+DE,offshore,capture rate rule,10,8.2548,7.032,34.907
+DE,offshore,capture rate rule,12,9.6608,8.4384,34.907
+DE,offshore,capture rate rule,14,11.0672,9.8448,34.907
+DE,offshore,capture rate rule,16,12.4741,11.2512,34.907
+DE,offshore,capture rate rule,18,13.8809,12.6575,34.907
+DE,offshore,capture rate rule,20,15.2874,14.0639,34.907
+DE,offshore,capture rate rule,22,16.6938,15.4703,34.907
+DE,offshore,capture rate rule,24,18.1008,16.8767,34.907
+DE,offshore,capture rate rule,26,19.5074,18.2831,34.907
+DE,offshore,capture rate rule,28,20.9148,19.6895,34.907
+DE,offshore,capture rate rule,30,22.3211,21.0959,34.907
+DE,offshore,capture rate rule,32,23.7272,22.5023,34.907
+DE,offshore,capture rate rule,34,25.1344,23.9087,34.907
+DE,offshore,capture rate rule,36,26.5416,25.3151,34.907
+DE,offshore,capture rate rule,38,27.9487,26.7215,34.907
+DE,offshore,capture rate rule,40,29.3552,28.1279,34.907
 DK1 (SOEB25),solar,expected output,0,6.8972,0.0,13.3756
 DK1 (SOEB25),solar,expected output,2,8.251,1.3545,13.3756
 DK1 (SOEB25),solar,expected output,4,9.6047,2.709,13.3756
@@ -1049,3 +1259,108 @@ DK1 (SOEB25),onshore,capture rate rule,34,22.4238,20.1836,27.448
 DK1 (SOEB25),onshore,capture rate rule,36,23.6116,21.3709,27.448
 DK1 (SOEB25),onshore,capture rate rule,38,24.7994,22.5582,27.448
 DK1 (SOEB25),onshore,capture rate rule,40,25.9872,23.7455,27.448
+DK1 (SOEB25),offshore,expected output,0,3.0563,0.0,23.8781
+DK1 (SOEB25),offshore,expected output,2,4.5376,1.4811,23.8781
+DK1 (SOEB25),offshore,expected output,4,6.0182,2.9622,23.8781
+DK1 (SOEB25),offshore,expected output,6,7.5,4.4433,23.8781
+DK1 (SOEB25),offshore,expected output,8,8.9815,5.9243,23.8781
+DK1 (SOEB25),offshore,expected output,10,10.4626,7.4054,23.8781
+DK1 (SOEB25),offshore,expected output,12,11.9441,8.8865,23.8781
+DK1 (SOEB25),offshore,expected output,14,13.4264,10.3676,23.8781
+DK1 (SOEB25),offshore,expected output,16,14.908,11.8487,23.8781
+DK1 (SOEB25),offshore,expected output,18,16.3894,13.3298,23.8781
+DK1 (SOEB25),offshore,expected output,20,17.8703,14.8109,23.8781
+DK1 (SOEB25),offshore,expected output,22,19.3513,16.292,23.8781
+DK1 (SOEB25),offshore,expected output,24,20.8323,17.773,23.8781
+DK1 (SOEB25),offshore,expected output,26,22.3135,19.2541,23.8781
+DK1 (SOEB25),offshore,expected output,28,23.7942,20.7352,23.8781
+DK1 (SOEB25),offshore,expected output,30,25.2752,22.2163,23.8781
+DK1 (SOEB25),offshore,expected output,32,26.7561,23.6974,23.8781
+DK1 (SOEB25),offshore,expected output,34,28.2371,25.1785,23.8781
+DK1 (SOEB25),offshore,expected output,36,29.718,26.6596,23.8781
+DK1 (SOEB25),offshore,expected output,38,31.1985,28.1406,23.8781
+DK1 (SOEB25),offshore,expected output,40,32.679,29.6217,23.8781
+DK1 (SOEB25),offshore,best amount,0,0.9135,0.0,29.6572
+DK1 (SOEB25),offshore,best amount,2,2.2504,1.337,29.6572
+DK1 (SOEB25),offshore,best amount,4,3.587,2.674,29.6572
+DK1 (SOEB25),offshore,best amount,6,4.9241,4.011,29.6572
+DK1 (SOEB25),offshore,best amount,8,6.2609,5.348,29.6572
+DK1 (SOEB25),offshore,best amount,10,7.5978,6.685,29.6572
+DK1 (SOEB25),offshore,best amount,12,8.9353,8.022,29.6572
+DK1 (SOEB25),offshore,best amount,14,10.273,9.359,29.6572
+DK1 (SOEB25),offshore,best amount,16,11.6107,10.696,29.6572
+DK1 (SOEB25),offshore,best amount,18,12.9485,12.033,29.6572
+DK1 (SOEB25),offshore,best amount,20,14.2848,13.37,29.6572
+DK1 (SOEB25),offshore,best amount,22,15.6221,14.707,29.6572
+DK1 (SOEB25),offshore,best amount,24,16.9591,16.044,29.6572
+DK1 (SOEB25),offshore,best amount,26,18.2961,17.381,29.6572
+DK1 (SOEB25),offshore,best amount,28,19.6337,18.718,29.6572
+DK1 (SOEB25),offshore,best amount,30,20.9711,20.055,29.6572
+DK1 (SOEB25),offshore,best amount,32,22.3085,21.392,29.6572
+DK1 (SOEB25),offshore,best amount,34,23.6459,22.729,29.6572
+DK1 (SOEB25),offshore,best amount,36,24.9831,24.0661,29.6572
+DK1 (SOEB25),offshore,best amount,38,26.3211,25.4031,29.6572
+DK1 (SOEB25),offshore,best amount,40,27.6589,26.7401,29.6572
+DK1 (SOEB25),offshore,best amount 2027-2029,0,14.0451,0.0,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,2,14.7009,0.6557,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,4,15.3566,1.3114,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,6,16.0124,1.9671,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,8,16.6684,2.6228,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,10,17.3247,3.2785,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,12,17.981,3.9342,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,14,18.6372,4.5899,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,16,19.2934,5.2456,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,18,19.9496,5.9013,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,20,20.6059,6.557,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,22,21.2612,7.2127,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,24,21.9164,7.8684,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,26,22.5715,8.5241,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,28,23.2266,9.1798,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,30,23.8817,9.8355,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,32,24.5374,10.4912,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,34,25.1937,11.1469,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,36,25.8499,11.8026,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,38,26.5051,12.4583,20.4152
+DK1 (SOEB25),offshore,best amount 2027-2029,40,27.1603,13.114,20.4152
+DK1 (SOEB25),offshore,best amount rolled,0,2.0264,0.0,24.0444
+DK1 (SOEB25),offshore,best amount rolled,2,3.583,1.557,24.0444
+DK1 (SOEB25),offshore,best amount rolled,4,5.1395,3.114,24.0444
+DK1 (SOEB25),offshore,best amount rolled,6,6.6965,4.671,24.0444
+DK1 (SOEB25),offshore,best amount rolled,8,8.2529,6.2281,24.0444
+DK1 (SOEB25),offshore,best amount rolled,10,9.8093,7.7851,24.0444
+DK1 (SOEB25),offshore,best amount rolled,12,11.3658,9.3421,24.0444
+DK1 (SOEB25),offshore,best amount rolled,14,12.9223,10.8991,24.0444
+DK1 (SOEB25),offshore,best amount rolled,16,14.4793,12.4561,24.0444
+DK1 (SOEB25),offshore,best amount rolled,18,16.0371,14.0131,24.0444
+DK1 (SOEB25),offshore,best amount rolled,20,17.5943,15.5702,24.0444
+DK1 (SOEB25),offshore,best amount rolled,22,19.1505,17.1272,24.0444
+DK1 (SOEB25),offshore,best amount rolled,24,20.7074,18.6842,24.0444
+DK1 (SOEB25),offshore,best amount rolled,26,22.2656,20.2412,24.0444
+DK1 (SOEB25),offshore,best amount rolled,28,23.8236,21.7982,24.0444
+DK1 (SOEB25),offshore,best amount rolled,30,25.3802,23.3552,24.0444
+DK1 (SOEB25),offshore,best amount rolled,32,26.9365,24.9123,24.0444
+DK1 (SOEB25),offshore,best amount rolled,34,28.4932,26.4693,24.0444
+DK1 (SOEB25),offshore,best amount rolled,36,30.0498,28.0263,24.0444
+DK1 (SOEB25),offshore,best amount rolled,38,31.6076,29.5833,24.0444
+DK1 (SOEB25),offshore,best amount rolled,40,33.1653,31.1403,24.0444
+DK1 (SOEB25),offshore,capture rate rule,0,0.9149,0.0,29.6455
+DK1 (SOEB25),offshore,capture rate rule,2,2.2522,1.3374,29.6455
+DK1 (SOEB25),offshore,capture rate rule,4,3.5898,2.6748,29.6455
+DK1 (SOEB25),offshore,capture rate rule,6,4.9272,4.0123,29.6455
+DK1 (SOEB25),offshore,capture rate rule,8,6.2648,5.3497,29.6455
+DK1 (SOEB25),offshore,capture rate rule,10,7.6026,6.6871,29.6455
+DK1 (SOEB25),offshore,capture rate rule,12,8.94,8.0245,29.6455
+DK1 (SOEB25),offshore,capture rate rule,14,10.2776,9.3619,29.6455
+DK1 (SOEB25),offshore,capture rate rule,16,11.6146,10.6994,29.6455
+DK1 (SOEB25),offshore,capture rate rule,18,12.9521,12.0368,29.6455
+DK1 (SOEB25),offshore,capture rate rule,20,14.2904,13.3742,29.6455
+DK1 (SOEB25),offshore,capture rate rule,22,15.6281,14.7116,29.6455
+DK1 (SOEB25),offshore,capture rate rule,24,16.9658,16.0491,29.6455
+DK1 (SOEB25),offshore,capture rate rule,26,18.3036,17.3865,29.6455
+DK1 (SOEB25),offshore,capture rate rule,28,19.6413,18.7239,29.6455
+DK1 (SOEB25),offshore,capture rate rule,30,20.9791,20.0613,29.6455
+DK1 (SOEB25),offshore,capture rate rule,32,22.3169,21.3987,29.6455
+DK1 (SOEB25),offshore,capture rate rule,34,23.6544,22.7362,29.6455
+DK1 (SOEB25),offshore,capture rate rule,36,24.9919,24.0736,29.6455
+DK1 (SOEB25),offshore,capture rate rule,38,26.3292,25.411,29.6455
+DK1 (SOEB25),offshore,capture rate rule,40,27.6668,26.7484,29.6455

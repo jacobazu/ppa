@@ -7,8 +7,13 @@ DK1,solar,baseload,buyer,0.0,-24.1439,24.1439,28.0879
 DK1,onshore,merchant,park,52.6304,31.3471,21.2832,24.7963
 DK1,onshore,pay-as-produced,park,52.6304,50.7542,1.8761,2.3608
 DK1,onshore,baseload,park,52.6304,45.8458,6.7846,9.4997
-DK1,onshore,pay-as-produced,buyer,0.0,-21.1424,21.1424,24.7282
-DK1,onshore,baseload,buyer,-0.0,-25.5334,25.5334,29.7043
+DK1,onshore,pay-as-produced,buyer,-0.0,-21.1424,21.1424,24.7282
+DK1,onshore,baseload,buyer,0.0,-25.5334,25.5334,29.7043
+DK1,offshore,merchant,park,59.2432,35.3099,23.9333,27.7711
+DK1,offshore,pay-as-produced,park,59.2432,58.1303,1.1129,1.4072
+DK1,offshore,baseload,park,59.2432,55.4258,3.8174,5.359
+DK1,offshore,pay-as-produced,buyer,-0.0,-23.8275,23.8275,27.7517
+DK1,offshore,baseload,buyer,-0.0,-26.4001,26.4001,30.7126
 SE3,solar,merchant,park,25.1289,14.9127,10.2163,11.9302
 SE3,solar,pay-as-produced,park,25.1289,24.329,0.7999,0.9816
 SE3,solar,baseload,park,25.1289,18.6589,6.47,9.0522
@@ -32,13 +37,18 @@ FI,onshore,baseload,buyer,-0.0,-16.1593,16.1593,18.8208
 DE,solar,merchant,park,40.8392,24.3129,16.5262,19.2011
 DE,solar,pay-as-produced,park,40.8392,39.6832,1.1559,1.4246
 DE,solar,baseload,park,40.8392,33.2588,7.5804,10.554
-DE,solar,pay-as-produced,buyer,0.0,-16.4348,16.4348,19.1467
+DE,solar,pay-as-produced,buyer,-0.0,-16.4348,16.4348,19.1467
 DE,solar,baseload,buyer,0.0,-21.6338,21.6338,25.1531
 DE,onshore,merchant,park,58.0463,34.5324,23.5139,27.2522
 DE,onshore,pay-as-produced,park,58.0463,55.8469,2.1994,2.7481
 DE,onshore,baseload,park,58.0463,53.8643,4.182,5.8432
 DE,onshore,pay-as-produced,buyer,0.0,-23.3076,23.3076,27.2167
 DE,onshore,baseload,buyer,-0.0,-25.5488,25.5488,29.705
+DE,offshore,merchant,park,63.8937,38.1211,25.7726,29.9313
+DE,offshore,pay-as-produced,park,63.8937,62.6934,1.2003,1.5003
+DE,offshore,baseload,park,63.8937,62.1835,1.7102,2.3438
+DE,offshore,pay-as-produced,buyer,0.0,-25.7388,25.7388,29.9114
+DE,offshore,baseload,buyer,0.0,-26.1666,26.1666,30.4233
 DK1 (SOEB25),solar,merchant,park,39.3436,23.3926,15.9509,18.6599
 DK1 (SOEB25),solar,pay-as-produced,park,39.3436,38.2768,1.0668,1.3169
 DK1 (SOEB25),solar,baseload,park,39.3436,32.2099,7.1337,9.9222
@@ -49,3 +59,8 @@ DK1 (SOEB25),onshore,pay-as-produced,park,45.4066,43.788,1.6186,2.0368
 DK1 (SOEB25),onshore,baseload,park,45.4066,39.5069,5.8998,8.2456
 DK1 (SOEB25),onshore,pay-as-produced,buyer,-0.0,-18.3467,18.3467,21.5382
 DK1 (SOEB25),onshore,baseload,buyer,-0.0,-22.1313,22.1313,25.8843
+DK1 (SOEB25),offshore,merchant,park,51.11,30.368,20.742,24.2038
+DK1 (SOEB25),offshore,pay-as-produced,park,51.11,50.1499,0.9601,1.214
+DK1 (SOEB25),offshore,baseload,park,51.11,47.796,3.314,4.6683
+DK1 (SOEB25),offshore,pay-as-produced,buyer,-0.0,-20.6709,20.6709,24.182
+DK1 (SOEB25),offshore,baseload,buyer,0.0,-22.8825,22.8825,26.763

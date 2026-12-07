@@ -13,6 +13,13 @@ DK1,onshore,best amount 2027-2029,0.9724,0.0139,0.0138
 DK1,onshore,best amount rolled,0.2816,0.368,0.3504
 DK1,onshore,capture rate rule,0.0993,0.4594,0.4413
 DK1,onshore,ppa,0.0,0.9466,0.0534
+DK1,offshore,none,0.9982,0.0014,0.0004
+DK1,offshore,expected output,0.8474,0.1296,0.0229
+DK1,offshore,best amount,0.0999,0.7588,0.1413
+DK1,offshore,best amount 2027-2029,0.9955,0.0037,0.0007
+DK1,offshore,best amount rolled,0.6399,0.3041,0.0561
+DK1,offshore,capture rate rule,0.0999,0.7588,0.1413
+DK1,offshore,ppa,0.0,0.9635,0.0365
 SE3,solar,none,0.9832,0.0015,0.0153
 SE3,solar,expected output,0.9374,0.009,0.0536
 SE3,solar,best amount,0.0995,0.1114,0.7891
@@ -55,6 +62,13 @@ DE,onshore,best amount 2027-2029,0.9833,0.016,0.0007
 DE,onshore,best amount rolled,0.3598,0.6172,0.0231
 DE,onshore,capture rate rule,0.0942,0.8739,0.0319
 DE,onshore,ppa,0.0,0.9707,0.0293
+DE,offshore,none,0.9981,0.0016,0.0003
+DE,offshore,expected output,0.2036,0.7209,0.0755
+DE,offshore,best amount,0.097,0.8161,0.0868
+DE,offshore,best amount 2027-2029,0.9952,0.0039,0.0009
+DE,offshore,best amount rolled,0.6373,0.3269,0.0358
+DE,offshore,capture rate rule,0.097,0.8162,0.0868
+DE,offshore,ppa,0.0,0.9815,0.0185
 DK1 (SOEB25),solar,none,0.994,0.002,0.0041
 DK1 (SOEB25),solar,expected output,0.9392,0.0157,0.0451
 DK1 (SOEB25),solar,best amount,0.1014,0.2462,0.6524
@@ -69,3 +83,10 @@ DK1 (SOEB25),onshore,best amount 2027-2029,0.979,0.0103,0.0107
 DK1 (SOEB25),onshore,best amount rolled,0.3642,0.3248,0.311
 DK1 (SOEB25),onshore,capture rate rule,0.1038,0.4555,0.4407
 DK1 (SOEB25),onshore,ppa,0.0,0.9466,0.0534
+DK1 (SOEB25),offshore,none,0.9985,0.0012,0.0004
+DK1 (SOEB25),offshore,expected output,0.862,0.1173,0.0208
+DK1 (SOEB25),offshore,best amount,0.1055,0.7535,0.141
+DK1 (SOEB25),offshore,best amount 2027-2029,0.9968,0.0026,0.0006
+DK1 (SOEB25),offshore,best amount rolled,0.7373,0.2215,0.0412
+DK1 (SOEB25),offshore,capture rate rule,0.1055,0.7536,0.141
+DK1 (SOEB25),offshore,ppa,0.0,0.9635,0.0365

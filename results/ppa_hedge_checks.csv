@@ -27,6 +27,20 @@ DK1,onshore,linked,best amount 2027-2029,12.7422,0.3504,10.9755,-0.5233,25.0
 DK1,onshore,linked,best amount rolled,3.2595,0.8638,9.7725,-0.5233,25.0
 DK1,onshore,linked,capture rate rule,3.4892,0.8677,9.0125,-0.5233,25.0
 DK1,onshore,linked,ppa,1.9033,0.9232,,-0.5233,25.0
+DK1,offshore,other seed,none,24.1963,0.0,,,
+DK1,offshore,other seed,expected output,3.8931,0.883,,,
+DK1,offshore,other seed,best amount,1.3849,0.9528,,,
+DK1,offshore,other seed,best amount 2027-2029,15.2627,0.3526,,,
+DK1,offshore,other seed,best amount rolled,2.294,0.9249,,,
+DK1,offshore,other seed,capture rate rule,1.3833,0.9528,,,
+DK1,offshore,other seed,ppa,1.1042,0.9634,,,
+DK1,offshore,linked,none,23.5212,0.0,,-0.2916,25.0
+DK1,offshore,linked,expected output,4.3652,0.8644,11.2428,-0.2916,25.0
+DK1,offshore,linked,best amount,1.3673,0.9511,9.979,-0.2916,25.0
+DK1,offshore,linked,best amount 2027-2029,14.6407,0.3555,12.9007,-0.2916,25.0
+DK1,offshore,linked,best amount rolled,2.3694,0.9205,11.493,-0.2916,25.0
+DK1,offshore,linked,capture rate rule,1.5758,0.9481,10.1522,-0.2916,25.0
+DK1,offshore,linked,ppa,1.0987,0.9616,,-0.2916,25.0
 SE3,solar,other seed,none,10.4513,0.0,,,
 SE3,solar,other seed,expected output,6.7043,0.535,,,
 SE3,solar,other seed,best amount,1.5413,0.876,,,
@@ -69,6 +83,13 @@ DE,onshore,other seed,best amount 2027-2029,14.8853,0.3542,,,
 DE,onshore,other seed,best amount rolled,3.087,0.8928,,,
 DE,onshore,other seed,capture rate rule,2.601,0.9096,,,
 DE,onshore,other seed,ppa,2.1764,0.9256,,,
+DE,offshore,other seed,none,26.1052,0.0,,,
+DE,offshore,other seed,expected output,1.7178,0.9501,,,
+DE,offshore,other seed,best amount,1.4716,0.9533,,,
+DE,offshore,other seed,best amount 2027-2029,16.3218,0.3569,,,
+DE,offshore,other seed,best amount rolled,2.4951,0.9255,,,
+DE,offshore,other seed,capture rate rule,1.4736,0.9533,,,
+DE,offshore,other seed,ppa,1.1887,0.9629,,,
 DK1 (SOEB25),solar,other seed,none,16.3156,0.0,,,
 DK1 (SOEB25),solar,other seed,expected output,7.2748,0.6778,,,
 DK1 (SOEB25),solar,other seed,best amount,1.6589,0.92,,,
@@ -83,3 +104,10 @@ DK1 (SOEB25),onshore,other seed,best amount 2027-2029,12.9774,0.2962,,,
 DK1 (SOEB25),onshore,other seed,best amount rolled,2.9002,0.8707,,,
 DK1 (SOEB25),onshore,other seed,capture rate rule,2.4738,0.8913,,,
 DK1 (SOEB25),onshore,other seed,ppa,1.6199,0.9308,,,
+DK1 (SOEB25),offshore,other seed,none,21.0613,0.0,,,
+DK1 (SOEB25),offshore,other seed,expected output,3.4026,0.8839,,,
+DK1 (SOEB25),offshore,other seed,best amount,1.1549,0.9554,,,
+DK1 (SOEB25),offshore,other seed,best amount 2027-2029,14.4481,0.2993,,,
+DK1 (SOEB25),offshore,other seed,best amount rolled,2.2527,0.917,,,
+DK1 (SOEB25),offshore,other seed,capture rate rule,1.1545,0.9554,,,
+DK1 (SOEB25),offshore,other seed,ppa,0.9526,0.964,,,
