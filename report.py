@@ -313,6 +313,14 @@ def ref(*keys):
     return f"<sup>{links}</sup>"
 
 
+HOW_ORDER = ["fair", "level", "capture", "paths", "bad", "best", "cost", "weather"]  # the order they come up on the page
+
+
+def how(k):
+    # a letter, so it isn't mistaken for a source number
+    return f'<sup><a href="#how-{k}">{"abcdefgh"[HOW_ORDER.index(k)]}</a></sup>'
+
+
 def ref_list():
     return "\n".join(f'<li id="r{i}">{SOURCES[k]}</li>' for i, k in enumerate(order, 1))
 
@@ -376,9 +384,9 @@ guarantees of origin. I leave those out, so real prices should be somewhat lower
 
 <h2>The answer</h2>
 <div class="card">{price_table}<p class="note">€/MWh, nominal, averaged over 2027-2036. In brackets: the share of the
-baseload price. Price level: the yearly level shown below, averaged over the same years. <a href="#how-fair">How</a></p></div>
+baseload price. Price level: the yearly level shown below, averaged over the same years.{how('fair')}</p></div>
 <div class="card">{price_chart}</div>
-<p>In DK1 a fair pay-as-produced price is {dk['onshore']:.0f} €/MWh for wind and {dk['solar']:.0f} €/MWh for solar.
+<p>In DK1 a fair pay-as-produced price{how('fair')} is {dk['onshore']:.0f} €/MWh for wind and {dk['solar']:.0f} €/MWh for solar.
 A baseload contract would be {p('DK1', 'onshore', 'baseload_price'):.0f}. The gap is what the park's timing costs:
 it produces when everyone like it produces, and those hours are cheap. Solar loses more than wind everywhere except
 Finland, where years of fast wind building have made wind the cheap kind of power.</p>
@@ -392,9 +400,9 @@ fair prices would be {alt['onshore']:.0f} €/MWh for wind and {alt['solar']:.0f
 <h2>The price level: forward prices</h2>
 <div class="card">{level_chart}<p class="note">€/MWh, nominal. Settlement prices of baseload year futures on
 {fwd_date}. DK1, SE3 and Finland: Euronext's Nordic system price plus the area's EPAD{ref('euronext')} (the price difference to the
-system price). Germany: EEX{ref('eex')}. Dashed: Energistyrelsen's outlook for DK1. <a href="#how-level">How</a></p></div>
+system price). Germany: EEX{ref('eex')}. Dashed: Energistyrelsen's outlook for DK1.{how('level')}</p></div>
 <p>A PPA is priced on what power will be worth over the ten years of the contract. Forward prices are the market's
-answer: the price at which power for a later year can be sold today. DK1 trades at {lv('DK1', 2027):.0f} €/MWh for
+answer: the price at which power for a later year can be sold today. DK1 trades at {lv('DK1', 2027):.0f} €/MWh{how('level')} for
 2027 and falls to {lv('DK1', 2036):.0f} by 2036. Germany follows almost the same path. SE3 and Finland sit at
 {nordic.min():.0f}-{nordic.max():.0f} €/MWh, held down by hydro and nuclear.</p>
 <p>Two practical problems. The futures beyond about 2030 hardly trade, so those prices are thin. And the EPADs, which
@@ -411,14 +419,14 @@ both.</p>
 {100 * inputs[(inputs['case'] == 'DK1') & (inputs['tech'] == 'solar')]['capture_rate'].iloc[0]:.0f} € for each MWh it
 sold, and a wind farm about
 {100 * inputs[(inputs['case'] == 'DK1') & (inputs['tech'] == 'onshore')]['capture_rate'].iloc[0]:.0f} €. That share is
-the capture rate{ref('hirth')}. The average counts every hour the same, but a park only sells in the hours it produces.</p>
+the capture rate{how('capture')}. The average counts every hour the same, but a park only sells in the hours it produces.</p>
 <div class="card"><b>An average day in DK1, the last 12 months</b>{ref('entsoe')}{day_chart}</div>
 <p>Solar produces in the middle of the day, when every solar park in Denmark and Germany produces at once, and that is
 when power is cheapest: about {profile['price'].iloc[11:16].mean():.0f} €/MWh from 11 to 16, against
 {profile['price'].iloc[17:22].mean():.0f} in the evening. Wind blows day and night, so over the day it doesn't stand out.
 It is cheap in a different way: when it is windy, it is windy at every wind farm at once.</p>
 <div class="card"><b>The price by how much was produced, DK1, the last 12 months</b>{bin_chart}<p class="note">The average price in
-hours when output was 0-10%, 10-20% and so on of the year's highest hour. The dotted line is the average over all hours. <a href="#how-capture">How</a></p></div>
+hours when output was 0-10%, 10-20% and so on of the year's highest hour. The dotted line is the average over all hours.{how('capture')}</p></div>
 <p>The more solar or wind there is in an hour, the lower the price. That is why the capture rate is below 100%, and why
 it falls as more of the same is built:</p>
 <div class="card"><b>Solar</b>{cap_charts['solar']}</div>
@@ -434,19 +442,19 @@ grew several times over. 2022 stands out for solar: gas set the price most of th
 {neg_share['DE']:.1%} of hours in Germany and {neg_share['DK1']:.1%} in DK1. A park without subsidies loses money
 producing then, so in the model it stops, and the buyer doesn't pay for those hours.</p>
 <div class="card">{window_table}<p class="note">The last 12 months, {win('DK1', 1, 'start')} to {data_to}. Capture rates
-when the park stops at negative prices. <a href="#how-capture">How</a></p></div>
+when the park stops at negative prices.{how('capture')}</p></div>
 <p>The model draws each year's hourly pattern from one of the last three 12-month periods. That keeps the real link
 between when a park produces and what power is worth in those hours, including the bad hours.</p>
 
 <h2>From forward price to fair price</h2>
 <div class="card">{split_table}<p class="note">€/MWh. The forward price, then what the production profile costs, then the covariance of price
-and volume across years{ref('chatzi')}. <a href="#how-fair">How</a></p></div>
+and volume across years{ref('chatzi')}.{how('fair')}</p></div>
 <p>The profile is the whole story here. The covariance part is close to zero because I draw the yearly price level and
 the weather separately, so a windy year doesn't come with lower prices in the model. Inside each year that link is
 there, through the hourly patterns. Across years it isn't, and that is one of the weaker points of the model.</p>
 
 <h2>What moves the price</h2>
-<div class="card">{sens_table}<p class="note">Fair pay-as-produced price, €/MWh, when one thing is changed. <a href="#how-fair">How</a></p></div>
+<div class="card">{sens_table}<p class="note">Fair pay-as-produced price, €/MWh, when one thing is changed.{how('fair')}</p></div>
 <ul>
 <li><b>Only the last 12 months' pattern.</b> Uses the newest year instead of three. It moves DK1 wind up to
 {s.loc[('DK1', 'onshore'), variants[1]]:.0f}, because the last year was a better one for wind.</li>
@@ -459,15 +467,15 @@ assumption, not an estimate.</li>
 </ul>
 
 <h2>Who carries the risk</h2>
-<div class="card">{risk_hist}<p class="note">DK1 onshore wind farm, 20,000 simulated 10-year paths. <a href="#how-paths">How</a></p></div>
-<p>Without a PPA the park's income spreads widely. Prices can stay high or low for years: the yearly DK1 price moves by
+<div class="card">{risk_hist}<p class="note">DK1 onshore wind farm, 20,000 simulated 10-year paths.{how('paths')}</p></div>
+<p>Without a PPA the park's income spreads widely{how('paths')}. Prices can stay high or low for years: the yearly DK1 price moves by
 about {pl['sigma']:.0%} a year and a high or low year tends to be followed by another (AR(1){ref('lucia')} on 26 years of prices{ref('eds', 'entsoe')},
 phi {pl['phi']:.2f}). A pay-as-produced PPA moves almost all of that to the buyer. The park is left with the weather.
 A baseload PPA sits in between: the park has promised a fixed amount every hour, so when it produces less it has to buy
 the rest, and that tends to happen when prices are high.</p>
 <div class="card">{risk_table}<p class="note">How far the 1 in 20 worst outcome over the 10 years is below the average,
-million €, present value at 5.6%. <a href="#how-bad">How</a></p></div>
-<p>For DK1 wind the 1 in 20 bad case is {v('DK1', 'onshore', 'merchant', 'park'):.0f} million € below average without a
+million €, present value at 5.6%.{how('bad')}</p></div>
+<p>For DK1 wind the 1 in 20 bad case{how('bad')} is {v('DK1', 'onshore', 'merchant', 'park'):.0f} million € below average without a
 PPA and {v('DK1', 'onshore', 'pay-as-produced', 'park'):.0f} million € with one. The buyer of the pay-as-produced PPA
 takes on {v('DK1', 'onshore', 'pay-as-produced', 'buyer'):.0f} million €. The buyer of a baseload PPA takes on even
 more, because it gets power at a fixed price in every hour, including the cheap ones.</p>
@@ -481,10 +489,10 @@ the weather (a calm or dark year produces less) and the timing (parks like it al
 hours pay less). Selling a fixed amount ahead only helps with the first.</p>
 <div class="card">{ahead_chart}<p class="note">DK1. A bad ten years: one that only happens 1 time in 20. The bars show
 how far below normal the park's income falls then, in million € in today's money, split by cause{ref('shapley')}. Selling ahead is at
-the forward price, which the model takes as the expected price, so on average it costs nothing. <a href="#how-best">How</a></p></div>
+the forward price, which the model takes as the expected price, so on average it costs nothing.{how('best')}</p></div>
 <p>In a bad ten years the DK1 onshore wind farm earns {h('DK1', 'onshore', 'none'):.1f} million € less than normal. Selling
 all the power it expects to produce ahead brings that to {h('DK1', 'onshore', 'expected output'):.1f} million €.
-Selling less does better: the best amount{ref('ederington')} is {mw['onshore']:.1f} MW, out of an average output of
+Selling less does better: the best amount{how('best')} is {mw['onshore']:.1f} MW, out of an average output of
 {out['onshore']:.1f} MW, and it brings the loss to {h('DK1', 'onshore', 'best amount'):.1f} million €. A PPA brings
 it to {h('DK1', 'onshore', 'ppa'):.1f} million €.</p>
 <p>Why less than all of it: wind produces when prices are low, so it sells at only {capture['onshore']:.0%} of the
@@ -509,7 +517,7 @@ selling all ten years at once. This rests on one assumption: a jump in the price
 {1 - pl['phi']:.0%} a year, as in DK1's prices since {pl['first_year']:.0f}, so little of it is left three years on. If high or low prices lasted longer,
 selling three years ahead would do less.</p>
 <div class="card">{ahead_table}<p class="note">How much less than normal the park earns in a bad ten years (1 in 20),
-million € in today's money. Last column: MW sold ahead, out of the park's average output. <a href="#how-best">How</a></p></div>
+million € in today's money. Last column: MW sold ahead, out of the park's average output.{how('best')}</p></div>
 <p>A check: the model picks the weather and the price level independently each year, but in DK1 prices have been
 lower in windy years (correlation {link['rho']:.2f} over {link['years']:.0f} years). With that link built in, selling
 the best amount still cuts the wind farm's bad-case loss by {link['cut']:.0%}
@@ -524,15 +532,15 @@ to {rule['link_mw']:.1f} MW, and the simple amount does a little worse: {rule['l
 may ask for a lower price than that. For the DK1 onshore wind farm selling the best amount for all ten years, each €/MWh
 below the expected price costs {ce('DK1', 'onshore', 'best amount', 'cost') / 2:.1f} million € on average, and the bad
 case gets worse by about the same. Selling ahead stops beating doing nothing in a bad case once the discount reaches
-{ce('DK1', 'onshore', 'best amount'):.0f} €/MWh, about {ce('DK1', 'onshore', 'best amount') / level['DK1']:.0%} of
+{ce('DK1', 'onshore', 'best amount'):.0f} €/MWh{how('cost')}, about {ce('DK1', 'onshore', 'best amount') / level['DK1']:.0%} of
 the price level. Below that it gives up some average income for a better bad case.</p>
 <div class="card">{cost_chart}<p class="note">DK1. How far the park's income falls below doing nothing's average in a
-bad ten years (1 in 20), million € in today's money, for each discount. Dotted: doing nothing. <a href="#how-cost">How</a></p></div>
+bad ten years (1 in 20), million € in today's money, for each discount. Dotted: doing nothing.{how('cost')}</p></div>
 
 <h2>How much the weather matters</h2>
 <div class="card">{volume_table}<p class="note">Production in each of 35 weather years, 1991-2025, as a share of an
-average year. P90: a year so poor that 9 in 10 years are better. <a href="#how-weather">How</a></p></div>
-<p>Wind output moves by 7-10% from one year to the next, solar by about 4%. Wind is computed from hourly ERA5 wind{ref('era5')} at
+average year. P90: a year so poor that 9 in 10 years are better.{how('weather')}</p></div>
+<p>Wind output{how('weather')} moves by 7-10% from one year to the next, solar by about 4%. Wind is computed from hourly ERA5 wind{ref('era5')} at
 100 m through a Vestas V126 power curve{ref('staffell')} at a few sites per area, solar from yearly radiation. The last years have been
 sunnier than the 35-year average, so part of the solar spread is a trend rather than chance.</p>
 <p>Offshore wind, from wind at sea through a Vestas V164 power curve, moves by about
@@ -557,33 +565,33 @@ where hydro drives prices.</li>
 </ul>
 
 <h2>How it's calculated</h2>
-<p id="how-level"><b>Price level.</b> The settlement price of each year's baseload future on {fwd_date}. DK1, SE3 and
-Finland: the Nordic system price plus the area's EPAD{ref('euronext')}. The EPADs end in 2029 for DK1 and 2030 for SE3
-and Finland. After that DK1 follows the German curve{ref('eex')} with its 2029 gap, and SE3 and Finland keep their last
-EPAD.</p>
-<p id="how-paths"><b>Simulated paths.</b> 20,000 ten-year paths, the same in every area. Each year gets a price level,
-a weather year and an hourly pattern. The price level is the forward price times a shock. The log of the shock follows
-an AR(1){ref('lucia')}, phi {pl['phi']:.2f} and sigma {pl['sigma']:.2f}, estimated on DK1's yearly prices
-{pl['first_year']:.0f}-{pl['last_year']:.0f}{ref('eds', 'entsoe')}, and scaled so it averages 1. The weather year is one
-of 35, 1991-2025. The hourly pattern is one of the last three 12-month periods of prices and output.</p>
-<p id="how-capture"><b>Capture rate.</b> Over 12 months: the sum of price times output, divided by total output,
-divided by the average price{ref('hirth')}. The park stops when the price is negative, so those hours earn nothing.</p>
-<p id="how-fair"><b>Fair price.</b> Pay-as-produced: the expected present value of what the output earns at the
+<p id="how-fair"><b>a. Fair price.</b> Pay-as-produced: the expected present value of what the output earns at the
 day-ahead price, divided by the expected present value of the output{ref('qorbanian')}. Present values at 5.6% a year
 (3.5% real{ref('fm')} plus 2% inflation), so near years count more. Baseload: the same with the same output every hour.
 The split: the forward price, then the profile (a capture rate below 100%), then what is left, the covariance of price
 and volume across years{ref('chatzi')}.</p>
-<p id="how-bad"><b>Bad case.</b> On each path, the ten-year income in today's money. The bad case is the average minus
+<p id="how-level"><b>b. Price level.</b> The settlement price of each year's baseload future on {fwd_date}. DK1, SE3 and
+Finland: the Nordic system price plus the area's EPAD{ref('euronext')}. The EPADs end in 2029 for DK1 and 2030 for SE3
+and Finland. After that DK1 follows the German curve{ref('eex')} with its 2029 gap, and SE3 and Finland keep their last
+EPAD.</p>
+<p id="how-capture"><b>c. Capture rate.</b> Over 12 months: the sum of price times output, divided by total output,
+divided by the average price{ref('hirth')}. The park stops when the price is negative, so those hours earn nothing.</p>
+<p id="how-paths"><b>d. Simulated paths.</b> 20,000 ten-year paths, the same in every area. Each year gets a price level,
+a weather year and an hourly pattern. The price level is the forward price times a shock. The log of the shock follows
+an AR(1){ref('lucia')}, phi {pl['phi']:.2f} and sigma {pl['sigma']:.2f}, estimated on DK1's yearly prices
+{pl['first_year']:.0f}-{pl['last_year']:.0f}{ref('eds', 'entsoe')}, and scaled so it averages 1. The weather year is one
+of 35, 1991-2025. The hourly pattern is one of the last three 12-month periods of prices and output.</p>
+<p id="how-bad"><b>e. Bad case.</b> On each path, the ten-year income in today's money. The bad case is the average minus
 the 1 in 20 worst. For the buyer, the same on the value of the power minus what it pays.</p>
-<p id="how-best"><b>Selling ahead.</b> Selling 1 MW baseload at the expected price pays the expected price minus the
+<p id="how-best"><b>f. Selling ahead.</b> Selling 1 MW baseload at the expected price pays the expected price minus the
 day-ahead price in every hour. The best amount is the MW that makes the ten-year income move least: minus the
 covariance of income and that payment, over the payment's variance{ref('ederington')}. 3 years ahead: each year the
 year three ahead is sold, at its price expected then from the AR(1). The split by cause switches price, weather and
 timing off in all 8 combinations and shares out the variance by Shapley values{ref('shapley')}.</p>
-<p id="how-cost"><b>Discount.</b> A forward d €/MWh below the expected price costs d times the MW sold times the hours,
+<p id="how-cost"><b>g. Discount.</b> A forward d €/MWh below the expected price costs d times the MW sold times the hours,
 in today's money. Break-even: the d where the bad case, measured from doing nothing's average, equals doing nothing's
 bad case.</p>
-<p id="how-weather"><b>Weather.</b> Hourly wind at 100 m from ERA5{ref('era5')} at a few sites per area, through a
+<p id="how-weather"><b>h. Weather.</b> Hourly wind at 100 m from ERA5{ref('era5')} at a few sites per area, through a
 Vestas V126 power curve{ref('staffell')} on land and a V164-8.0 at sea. Solar from yearly radiation. Each year's output
 over the 35-year average.</p>
 <p>All assumptions and their sources are in the <a href="https://github.com/jacobazu/ppa#assumptions">README</a>, the
